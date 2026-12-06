@@ -53,6 +53,14 @@ type BlockRegistry interface {
 	RuntimeIDToState(runtimeID uint32) (name string, properties map[string]any, found bool)
 }
 
+// BlockHashRegistry is a native registry whose block IDs travel on the wire as network
+// hashes, as Helix sends them (StartGame UseBlockNetworkIDHashes). A mapper built from one
+// takes and returns those hashes where it would take and return native runtime IDs.
+type BlockHashRegistry interface {
+	BlockRegistry
+	NetworkHash(runtimeID uint32) uint32
+}
+
 // BlockState is one historical runtime block state.
 type BlockState struct {
 	Name       string
@@ -79,6 +87,19 @@ type BlockMapper struct {
 	targetByKey    map[string]uint32
 	fallbacks      []BlockFallback
 	targetAir      uint32
+	// nativeByHash and nativeHashes translate a BlockHashRegistry's network hashes to
+	// native runtime IDs and back; nil for a registry without hashes.
+	nativeByHash map[uint32]uint32
+	nativeHashes []uint32
+}
+
+// native is the native runtime ID of id, a network hash when the registry has them.
+func (m *BlockMapper) native(id uint32) (uint32, bool) {
+	if m.nativeByHash == nil {
+		return id, true
+	}
+	runtimeID, ok := m.nativeByHash[id]
+	return runtimeID, ok
 }
 
 // NewBlockMapper builds an immutable direct mapping. Historical states are
@@ -434,7 +455,7 @@ func newBlockMapper(native BlockRegistry, historical []BlockState, sortTarget bo
 		})
 	}
 
-	return &BlockMapper{
+	mapper := &BlockMapper{
 		nativeToTarget: nativeToTarget,
 		nativeExact:    nativeExact,
 		nativeStates:   nativeStates,
@@ -443,12 +464,25 @@ func newBlockMapper(native BlockRegistry, historical []BlockState, sortTarget bo
 		targetByKey:    targetByKey,
 		fallbacks:      fallbacks,
 		targetAir:      targetAir,
-	}, nil
+	}
+	if hashes, ok := native.(BlockHashRegistry); ok {
+		mapper.nativeHashes = make([]uint32, native.BlockCount())
+		mapper.nativeByHash = make(map[uint32]uint32, native.BlockCount())
+		for runtimeID := range mapper.nativeHashes {
+			hash := hashes.NetworkHash(uint32(runtimeID))
+			mapper.nativeHashes[runtimeID], mapper.nativeByHash[hash] = hash, uint32(runtimeID)
+		}
+	}
+	return mapper, nil
 }
 
 // NativeState returns the current block state represented by runtimeID.
 func (m *BlockMapper) NativeState(runtimeID uint32) (BlockState, bool) {
-	if m == nil || runtimeID >= uint32(len(m.nativeStates)) {
+	if m == nil {
+		return BlockState{}, false
+	}
+	runtimeID, ok := m.native(runtimeID)
+	if !ok || runtimeID >= uint32(len(m.nativeStates)) {
 		return BlockState{}, false
 	}
 	state := m.nativeStates[runtimeID]
@@ -469,10 +503,11 @@ func (m *BlockMapper) TargetState(runtimeID uint32) (BlockState, bool) {
 // NativeToTarget maps a current runtime ID to protocol 1001. exact is false
 // when the explicit minecraft:air fallback was used.
 func (m *BlockMapper) NativeToTarget(runtimeID uint32) (target uint32, exact bool) {
-	if m == nil || runtimeID >= uint32(len(m.nativeToTarget)) {
-		if m == nil {
-			return 0, false
-		}
+	if m == nil {
+		return 0, false
+	}
+	runtimeID, ok := m.native(runtimeID)
+	if !ok || runtimeID >= uint32(len(m.nativeToTarget)) {
 		return m.targetAir, false
 	}
 	return m.nativeToTarget[runtimeID], m.nativeExact[runtimeID]
@@ -481,18 +516,27 @@ func (m *BlockMapper) NativeToTarget(runtimeID uint32) (target uint32, exact boo
 // MapNative maps a current runtime ID and distinguishes an explicit fallback
 // from an out-of-range ID.
 func (m *BlockMapper) MapNative(runtimeID uint32) (target uint32, valid bool, exact bool) {
-	if m == nil || runtimeID >= uint32(len(m.nativeToTarget)) {
+	if m == nil {
+		return 0, false, false
+	}
+	runtimeID, ok := m.native(runtimeID)
+	if !ok || runtimeID >= uint32(len(m.nativeToTarget)) {
 		return 0, false, false
 	}
 	return m.nativeToTarget[runtimeID], true, m.nativeExact[runtimeID]
 }
 
-// TargetToNative maps a protocol-1001 runtime ID to the exact current state.
+// TargetToNative maps a protocol-1001 runtime ID to the exact current state: its
+// network hash when the native registry has them.
 func (m *BlockMapper) TargetToNative(runtimeID uint32) (uint32, bool) {
 	if m == nil || runtimeID >= uint32(len(m.targetToNative)) {
 		return 0, false
 	}
-	return m.targetToNative[runtimeID], true
+	native := m.targetToNative[runtimeID]
+	if m.nativeHashes != nil {
+		return m.nativeHashes[native], true
+	}
+	return native, true
 }
 
 // TargetRuntimeID resolves a historical state by identifier and properties.
