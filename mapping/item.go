@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
+	"github.com/helix-bedrock/protocol"
 )
 
 // TargetItem is one historical identifier-to-network-ID entry.

@@ -1,9 +1,9 @@
 package v1_26_20
 
 import (
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	"github.com/shawtymarco/go-multiversion/internal/packetio"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
+	"github.com/unnamed-things/helix-multiversion/internal/packetio"
 )
 
 func marshalBossEvent(io *wireIO, raw packet.Packet) {
@@ -206,9 +206,9 @@ func marshalAttributeLayer975(io *wireIO, layer *protocol.AttributeLayerData) {
 func marshalEnvironmentAttribute975(io *wireIO, value *protocol.EnvironmentAttributeData) {
 	legacy := packetio.EnvironmentFromNative(value)
 	io.String(&legacy.AttributeName)
-	protocol.OptionalMarshaler(io.directional(), &legacy.FromAttribute)
-	protocol.Single(io.directional(), &legacy.Attribute)
-	protocol.OptionalMarshaler(io.directional(), &legacy.ToAttribute)
+	packetio.OptionalAttributeData2193(io.directional(), &legacy.FromAttribute)
+	packetio.AttributeData2193(io.directional(), &legacy.Attribute)
+	packetio.OptionalAttributeData2193(io.directional(), &legacy.ToAttribute)
 	io.Uint32(&legacy.CurrentTransitionTicks)
 	io.Uint32(&legacy.TotalTransitionTicks)
 	easing := "linear"

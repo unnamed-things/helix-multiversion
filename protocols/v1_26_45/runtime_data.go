@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	v2169 "github.com/shawtymarco/go-multiversion/data/v2169"
-	"github.com/shawtymarco/go-multiversion/mapping"
+	"github.com/helix-bedrock/protocol"
+	v2169 "github.com/unnamed-things/helix-multiversion/data/v2169"
+	"github.com/unnamed-things/helix-multiversion/mapping"
 )
 
 type runtimeData struct {

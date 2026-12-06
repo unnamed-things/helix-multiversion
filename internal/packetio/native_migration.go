@@ -1,6 +1,6 @@
 package packetio
 
-import "github.com/sandertv/gophertunnel/minecraft/protocol"
+import "github.com/helix-bedrock/protocol"
 
 // LegacyHeightMap encodes the pre-1.26.50 row-major, unprefixed 256 heights.
 // The native array has the same coordinates but its wire format prefixes each row.

@@ -9,13 +9,13 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/sandertv/gophertunnel/minecraft"
-	"github.com/sandertv/gophertunnel/minecraft/nbt"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	data "github.com/shawtymarco/go-multiversion/data/native2225"
-	legacy "github.com/shawtymarco/go-multiversion/data/v1001"
-	format "github.com/shawtymarco/go-multiversion/internal/native2225"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/nbt"
+	"github.com/helix-bedrock/protocol/packet"
+	"github.com/helix-bedrock/protocol/version"
+	data "github.com/unnamed-things/helix-multiversion/data/native2225"
+	legacy "github.com/unnamed-things/helix-multiversion/data/v1001"
+	format "github.com/unnamed-things/helix-multiversion/internal/native2225"
 )
 
 func TestNormalizedFilesIntegrity(t *testing.T) {
@@ -99,7 +99,7 @@ func TestTypedLoadersAndNativePacketReconstruction(t *testing.T) {
 	}
 	for name, restored := range map[string]packet.Packet{"creative_content": creative, "crafting_data": crafting, "biome_definitions": biomes} {
 		t.Run(name, func(t *testing.T) {
-			factory := minecraft.DefaultProtocol.Packets(false)[restored.ID()]
+			factory := version.Latest.Packets(false)[restored.ID()]
 			original := factory()
 			raw := bytes.NewBuffer(read(t, "raw/"+name+".bin"))
 			original.Marshal(protocol.NewReader(raw, 358, false))

@@ -3,7 +3,7 @@ package v1_26_20
 import (
 	"bytes"
 	"encoding/hex"
-	"github.com/shawtymarco/go-multiversion/protocols/v1_26_45"
+	"github.com/unnamed-things/helix-multiversion/protocols/v1_26_45"
 	"image/color"
 	"os"
 	"os/exec"
@@ -15,8 +15,8 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 	"github.com/google/uuid"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
 )
 
 type packetFixture struct {

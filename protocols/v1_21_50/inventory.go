@@ -3,8 +3,8 @@ package v1_21_50
 import (
 	"fmt"
 
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
 )
 
 func marshalTransactionDataType(io *wireIO, value *protocol.InventoryTransactionData) {

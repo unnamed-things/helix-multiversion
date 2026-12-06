@@ -6,9 +6,9 @@ import (
 	"sync"
 
 	"github.com/df-mc/worldupgrader/itemupgrader"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	v475 "github.com/shawtymarco/go-multiversion/data/v475"
-	"github.com/shawtymarco/go-multiversion/mapping"
+	"github.com/helix-bedrock/protocol"
+	v475 "github.com/unnamed-things/helix-multiversion/data/v475"
+	"github.com/unnamed-things/helix-multiversion/mapping"
 )
 
 type runtimeData struct {

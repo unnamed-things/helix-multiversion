@@ -15,10 +15,10 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 	"github.com/google/uuid"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	v475data "github.com/shawtymarco/go-multiversion/data/v475"
-	"github.com/shawtymarco/go-multiversion/mapping"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
+	v475data "github.com/unnamed-things/helix-multiversion/data/v475"
+	"github.com/unnamed-things/helix-multiversion/mapping"
 )
 
 type oracleFixture struct {

@@ -1,8 +1,12 @@
 package v1_21_60
 
-import "github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+import (
+	"github.com/helix-bedrock/protocol/packet"
+	"github.com/unnamed-things/helix-multiversion/internal/packetio"
+)
 
 var packetMarshals = map[uint32]packetMarshal{
+	packet.IDEditorNetwork:                func(io *wireIO, pk packet.Packet) { packetio.EditorNetworkLegacy(io, pk.(*packet.EditorNetwork)) },
 	packet.IDSetHud:                       marshalSetHud776,
 	packet.IDCameraPresets:                marshalCameraPresets776,
 	packet.IDCorrectPlayerMovePrediction:  marshalCorrectPlayerMovePrediction,

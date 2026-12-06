@@ -9,12 +9,12 @@ import (
 
 	"github.com/df-mc/worldupgrader/blockupgrader"
 	"github.com/go-gl/mathgl/mgl32"
-	"github.com/sandertv/gophertunnel/minecraft"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	multiversion "github.com/shawtymarco/go-multiversion"
-	native "github.com/shawtymarco/go-multiversion/data/v2225"
-	"github.com/shawtymarco/go-multiversion/mapping"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
+	"github.com/helix-bedrock/protocol/version"
+	multiversion "github.com/unnamed-things/helix-multiversion"
+	native "github.com/unnamed-things/helix-multiversion/data/v2225"
+	"github.com/unnamed-things/helix-multiversion/mapping"
 )
 
 // Use real common block states with deliberately different native IDs. In
@@ -37,7 +37,7 @@ func (r effectsRegistry) RuntimeIDToState(id uint32) (string, map[string]any, bo
 	return r[id].Name, maps.Clone(r[id].Properties), true
 }
 
-func effectsProtocols(t *testing.T) []minecraft.Protocol {
+func effectsProtocols(t *testing.T) []version.Protocol {
 	t.Helper()
 	states, err := native.BlockStates()
 	if err != nil {
@@ -84,7 +84,7 @@ func effectsProtocols(t *testing.T) []minecraft.Protocol {
 	return adapters
 }
 
-func effectWire(t *testing.T, p minecraft.Protocol, input packet.Packet) (packet.Packet, []byte) {
+func effectWire(t *testing.T, p version.Protocol, input packet.Packet) (packet.Packet, []byte) {
 	t.Helper()
 	converted := p.ConvertFromLatest(input, nil)
 	if len(converted) != 1 {

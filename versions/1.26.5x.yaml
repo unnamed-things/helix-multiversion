@@ -7,7 +7,7 @@ family:
   stability: stable
   excluded_versions: ["1.26.50 Preview / protocol 2192", "1.26.60 previews"]
 preparation:
-  repository: "https://github.com/shawtymarco/go-multiversion"
+  repository: "https://github.com/unnamed-things/helix-multiversion"
   branch: "feat/all_26_u5"
   commit: "0048e550a8f554366d296e95b1adae7653367ae3"
 wire_sources:

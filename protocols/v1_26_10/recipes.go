@@ -3,10 +3,10 @@ package v1_26_10
 import (
 	"fmt"
 
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	v944 "github.com/shawtymarco/go-multiversion/data/v944"
-	"github.com/shawtymarco/go-multiversion/mapping"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
+	v944 "github.com/unnamed-things/helix-multiversion/data/v944"
+	"github.com/unnamed-things/helix-multiversion/mapping"
 )
 
 const (

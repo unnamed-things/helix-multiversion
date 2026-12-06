@@ -8,9 +8,9 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/sandertv/gophertunnel/minecraft/nbt"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	format "github.com/shawtymarco/go-multiversion/internal/native2225"
+	"github.com/helix-bedrock/protocol/nbt"
+	"github.com/helix-bedrock/protocol/packet"
+	format "github.com/unnamed-things/helix-multiversion/internal/native2225"
 )
 
 //go:embed *.nbt item_tags.json

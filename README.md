@@ -2,9 +2,9 @@
   <img src="assets/go-multiversion-gopher.png" alt="go-multiversion gopher" width="180">
 </p>
 
-<h1 align="center">go-multiversion</h1>
+<h1 align="center">helix-multiversion</h1>
 
-<p align="center">Minecraft Bedrock multiversion adapters for gophertunnel and Dragonfly.</p>
+<p align="center">Minecraft Bedrock multiversion adapters for the Helix engine, ported from go-multiversion.</p>
 
 ## Protocols
 

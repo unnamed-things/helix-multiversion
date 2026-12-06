@@ -7,7 +7,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/helix-bedrock/protocol/packet"
 )
 
 func TestProtocol748ZeroValuePacketPools(t *testing.T) {

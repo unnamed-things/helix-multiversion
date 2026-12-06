@@ -1,12 +1,12 @@
 package v1_18_10
 
 import (
-	"github.com/sandertv/gophertunnel/minecraft"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	"github.com/shawtymarco/go-multiversion/internal/itemconv"
-	"github.com/shawtymarco/go-multiversion/internal/packetconv"
-	"github.com/shawtymarco/go-multiversion/mapping"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
+	"github.com/helix-bedrock/protocol/version"
+	"github.com/unnamed-things/helix-multiversion/internal/itemconv"
+	"github.com/unnamed-things/helix-multiversion/internal/packetconv"
+	"github.com/unnamed-things/helix-multiversion/mapping"
 )
 
 type mappingDirection uint8
@@ -16,7 +16,7 @@ const (
 	toNative
 )
 
-func (p Protocol) convertGameplayFromLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
+func (p Protocol) convertGameplayFromLatest(pk packet.Packet, conn version.Session) []packet.Packet {
 	if p.runtime == nil {
 		return []packet.Packet{pk}
 	}
@@ -217,7 +217,7 @@ func targetTexturePacks(packs []protocol.StackResourcePack) []protocol.StackReso
 	return target
 }
 
-func (p Protocol) convertGameplayToLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
+func (p Protocol) convertGameplayToLatest(pk packet.Packet, conn version.Session) []packet.Packet {
 	if p.runtime == nil {
 		return []packet.Packet{pk}
 	}

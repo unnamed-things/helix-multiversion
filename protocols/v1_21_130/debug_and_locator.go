@@ -5,8 +5,8 @@ import (
 	"image/color"
 
 	"github.com/go-gl/mathgl/mgl32"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
 )
 
 func marshalDebugDrawer(io *wireIO, raw packet.Packet) {
@@ -19,7 +19,7 @@ func marshalDebugDrawer(io *wireIO, raw packet.Packet) {
 		protocol.OptionalFunc(raw, &shape.Scale, legacy.Float32)
 		protocol.OptionalFunc(raw, &shape.Rotation, legacy.Vec3)
 		protocol.OptionalFunc(raw, &shape.TotalTimeLeft, legacy.Float32)
-		protocol.OptionalFunc(raw, &shape.Colour, legacy.BEARGB)
+		protocol.OptionalFunc(raw, &shape.Colour, legacy.ARGB)
 		dimensionID, _ := shape.DimensionID.Value()
 		legacy.Varint32(&dimensionID)
 		if legacy.reading {

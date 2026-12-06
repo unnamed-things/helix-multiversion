@@ -2,10 +2,10 @@ package v1_20_30
 
 import (
 	"fmt"
-	"github.com/shawtymarco/go-multiversion/internal/packetio"
+	"github.com/unnamed-things/helix-multiversion/internal/packetio"
 
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
 )
 
 type placeInContainerAction struct {

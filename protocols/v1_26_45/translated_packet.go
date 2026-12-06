@@ -1,9 +1,9 @@
 package v1_26_45
 
 import (
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	"github.com/shawtymarco/go-multiversion/protocols/v1_26_50"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
+	"github.com/unnamed-things/helix-multiversion/protocols/v1_26_50"
 )
 
 type packetMarshal func(*wireIO, packet.Packet)

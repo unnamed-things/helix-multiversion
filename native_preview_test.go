@@ -2,15 +2,15 @@ package multiversion_test
 
 import (
 	"bytes"
-	"github.com/sandertv/gophertunnel/minecraft"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	multiversion "github.com/shawtymarco/go-multiversion"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
+	"github.com/helix-bedrock/protocol/version"
+	multiversion "github.com/unnamed-things/helix-multiversion"
 	"testing"
 )
 
-func wireAdaptersPreview() []minecraft.Protocol {
-	return []minecraft.Protocol{multiversion.V1_26_50(), multiversion.V1_26_45(), multiversion.V1_26_30(), multiversion.V1_26_20(), multiversion.V1_26_10(), multiversion.V1_26_0(), multiversion.V1_21_130(), multiversion.V1_21_110(), multiversion.V1_21_100(), multiversion.V1_21_50(), multiversion.V1_21_40(), multiversion.V1_18_10(), multiversion.V1_18_0(), multiversion.V1_16_100()}
+func wireAdaptersPreview() []version.Protocol {
+	return []version.Protocol{multiversion.V1_26_50(), multiversion.V1_26_45(), multiversion.V1_26_30(), multiversion.V1_26_20(), multiversion.V1_26_10(), multiversion.V1_26_0(), multiversion.V1_21_130(), multiversion.V1_21_110(), multiversion.V1_21_100(), multiversion.V1_21_50(), multiversion.V1_21_40(), multiversion.V1_18_10(), multiversion.V1_18_0(), multiversion.V1_16_100()}
 }
 
 func TestPreviewOnlyPacketExclusionAcrossHistoricalAdapters(t *testing.T) {

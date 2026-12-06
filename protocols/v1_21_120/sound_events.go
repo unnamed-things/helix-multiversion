@@ -2,8 +2,8 @@ package v1_21_120
 
 import (
 	"github.com/go-gl/mathgl/mgl32"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
 )
 
 // soundEvents859 is generated from gophertunnel bf05a1a and the numeric-to-string transition at 6353c49.

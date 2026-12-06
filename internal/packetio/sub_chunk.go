@@ -1,7 +1,7 @@
 // Package packetio contains bounded helpers shared by historical wire adapters.
 package packetio
 
-import "github.com/sandertv/gophertunnel/minecraft/protocol"
+import "github.com/helix-bedrock/protocol"
 
 // MaxSubChunkRequestOffsets permits the legitimate burst emitted when a client
 // replaces a backend at high render distance while retaining a finite packet

@@ -3,8 +3,8 @@ package v1_18_0
 import (
 	"math"
 
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
 )
 
 func marshalAvailableCommands(io *wireIO, raw packet.Packet) {

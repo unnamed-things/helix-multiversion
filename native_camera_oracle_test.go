@@ -7,10 +7,10 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/sandertv/gophertunnel/minecraft"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	multiversion "github.com/shawtymarco/go-multiversion"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
+	"github.com/helix-bedrock/protocol/version"
+	multiversion "github.com/unnamed-things/helix-multiversion"
 )
 
 // Independently emitted by each target's locked historical gophertunnel source:
@@ -19,7 +19,7 @@ import (
 // from a round trip through the current native writer.
 func TestEveryHistoricalCameraPresetWire(t *testing.T) {
 	const modernBody = "AQR0ZXN0Fm1pbmVjcmFmdDpmaXJzdF9wZXJzb24BAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAA="
-	targets := []minecraft.Protocol{multiversion.V1_21_40(), multiversion.V1_21_50(), multiversion.V1_21_100(), multiversion.V1_21_110(), multiversion.V1_21_130(), multiversion.V1_26_0(), multiversion.V1_26_10(), multiversion.V1_26_20(), multiversion.V1_26_30(), multiversion.V1_26_44(), multiversion.V1_26_45()}
+	targets := []version.Protocol{multiversion.V1_21_40(), multiversion.V1_21_50(), multiversion.V1_21_100(), multiversion.V1_21_110(), multiversion.V1_21_130(), multiversion.V1_26_0(), multiversion.V1_26_10(), multiversion.V1_26_20(), multiversion.V1_26_30(), multiversion.V1_26_44(), multiversion.V1_26_45()}
 	fixture := func() *packet.CameraPresets {
 		return &packet.CameraPresets{Presets: []protocol.CameraPreset{{Name: "test", Parent: "minecraft:first_person", PosX: protocol.Option(float32(2))}}}
 	}

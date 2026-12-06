@@ -7,9 +7,9 @@ import (
 	"testing"
 
 	"github.com/go-gl/mathgl/mgl32"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	"github.com/shawtymarco/go-multiversion/mapping"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
+	"github.com/unnamed-things/helix-multiversion/mapping"
 )
 
 func TestStackRequestMapsAfterReadingTheTargetRuntimeID(t *testing.T) {
@@ -61,7 +61,11 @@ func TestPopulatedHistoricalInventoryOracles(t *testing.T) {
 			if !bytes.Equal(encoded.Bytes(), want) {
 				t.Fatalf("historical body mismatch:\n got %x\nwant %x", encoded.Bytes(), want)
 			}
-			if !reflect.DeepEqual(source, test.fixture()) {
+			// Helix's writers keep slice counts in the packet, so the source is compared
+			// with a fixture that was written natively once.
+			expected := test.fixture()
+			expected.Marshal(protocol.NewWriter(&bytes.Buffer{}, 0))
+			if !reflect.DeepEqual(source, expected) {
 				t.Fatal("encoding mutated the source")
 			}
 			reader := bytes.NewBuffer(want)
@@ -71,7 +75,7 @@ func TestPopulatedHistoricalInventoryOracles(t *testing.T) {
 				t.Fatalf("unread bytes = %d", reader.Len())
 			}
 			latest := p.ConvertToLatest(decoded, nil)
-			if len(latest) != 1 || !reflect.DeepEqual(latest[0], test.fixture()) {
+			if len(latest) != 1 || !reflect.DeepEqual(latest[0], expected) {
 				t.Fatalf("historical decode changed semantics: %#v", latest)
 			}
 		})

@@ -1,8 +1,8 @@
 package v1_26_50
 
 import (
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/shawtymarco/go-multiversion/internal/packetio"
+	"github.com/helix-bedrock/protocol"
+	"github.com/unnamed-things/helix-multiversion/internal/packetio"
 )
 
 var easingNames = [...]string{"linear", "spring", "in_quad", "out_quad", "in_out_quad", "in_cubic", "out_cubic", "in_out_cubic", "in_quart", "out_quart", "in_out_quart", "in_quint", "out_quint", "in_out_quint", "in_sine", "out_sine", "in_out_sine", "in_expo", "out_expo", "in_out_expo", "in_circ", "out_circ", "in_out_circ", "in_bounce", "out_bounce", "in_out_bounce", "in_back", "out_back", "in_out_back", "in_elastic", "out_elastic", "in_out_elastic", "inverse_lerp"}
@@ -24,9 +24,9 @@ func marshalAttributeLayer(io protocol.IO, x *protocol.AttributeLayerData, readi
 func marshalEnvironmentAttribute(io protocol.IO, x *protocol.EnvironmentAttributeData, reading bool) {
 	value := packetio.EnvironmentFromNative(x)
 	io.String(&value.AttributeName)
-	protocol.OptionalMarshaler(io, &value.FromAttribute)
-	protocol.Single(io, &value.Attribute)
-	protocol.OptionalMarshaler(io, &value.ToAttribute)
+	packetio.OptionalAttributeData2193(io, &value.FromAttribute)
+	packetio.AttributeData2193(io, &value.Attribute)
+	packetio.OptionalAttributeData2193(io, &value.ToAttribute)
 	io.Uint32(&value.CurrentTransitionTicks)
 	io.Uint32(&value.TotalTransitionTicks)
 	easing := "linear"

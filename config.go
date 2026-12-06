@@ -3,9 +3,9 @@ package multiversion
 import (
 	"fmt"
 
-	"github.com/sandertv/gophertunnel/minecraft"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/shawtymarco/go-multiversion/mapping"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/version"
+	"github.com/unnamed-things/helix-multiversion/mapping"
 )
 
 // Config selects historical adapters without changing their protocol semantics.
@@ -27,7 +27,7 @@ func (c Config) Validate() error {
 // ProtocolsWithRegistries builds the supported catalogue and applies the
 // configured floor before a listener accepts either modern or Login-first
 // clients. The existing package function retains its unrestricted behaviour.
-func (c Config) ProtocolsWithRegistries(native mapping.BlockRegistry, items []protocol.ItemEntry) ([]minecraft.Protocol, error) {
+func (c Config) ProtocolsWithRegistries(native mapping.BlockRegistry, items []protocol.ItemEntry) ([]version.Protocol, error) {
 	if err := c.Validate(); err != nil {
 		return nil, err
 	}
@@ -38,8 +38,8 @@ func (c Config) ProtocolsWithRegistries(native mapping.BlockRegistry, items []pr
 	return c.selectProtocols(protocols), nil
 }
 
-func (c Config) selectProtocols(protocols []minecraft.Protocol) []minecraft.Protocol {
-	selected := make([]minecraft.Protocol, 0, len(protocols))
+func (c Config) selectProtocols(protocols []version.Protocol) []version.Protocol {
+	selected := make([]version.Protocol, 0, len(protocols))
 	for _, p := range protocols {
 		if p.ID() >= c.MinimumProtocol {
 			selected = append(selected, p)

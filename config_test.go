@@ -4,14 +4,14 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/sandertv/gophertunnel/minecraft"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/version"
 )
 
 func TestMinimumProtocolSelection(t *testing.T) {
-	all := []minecraft.Protocol{V1_26_45(), V1_26_44(), V1_26_30(), V1_26_20(), V1_26_10(), V1_26_0(),
+	all := []version.Protocol{V1_26_45(), V1_26_44(), V1_26_30(), V1_26_20(), V1_26_10(), V1_26_0(),
 		V1_21_130(), V1_21_110(), V1_21_100(), V1_21_50(), V1_21_40(), V1_18_10(), V1_18_0(), V1_16_100()}
-	before := append([]minecraft.Protocol(nil), all...)
+	before := append([]version.Protocol(nil), all...)
 	for _, test := range []struct {
 		floor int32
 		want  []int32

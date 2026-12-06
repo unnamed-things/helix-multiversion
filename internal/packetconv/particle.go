@@ -1,6 +1,6 @@
 package packetconv
 
-import "github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+import "github.com/helix-bedrock/protocol/packet"
 
 const breezeWindExplosionParticleID int32 = 18
 

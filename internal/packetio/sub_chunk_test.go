@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
+	"github.com/helix-bedrock/protocol"
 )
 
 func TestSubChunkOffsetsAcceptsFastTransferBurst(t *testing.T) {
@@ -27,11 +27,10 @@ func TestSubChunkOffsetsAcceptsFastTransferBurst(t *testing.T) {
 func TestSubChunkOffsetsRejectsOversizedBurst(t *testing.T) {
 	count := MaxSubChunkRequestOffsets + 1
 	buffer := bytes.NewBuffer(make([]byte, count*3))
-	defer func() {
-		if recover() == nil {
-			t.Fatal("oversized sub-chunk request was accepted")
-		}
-	}()
 	var decoded []protocol.SubChunkOffset
-	SubChunkOffsets(protocol.NewReader(buffer, 0, true), count, &decoded)
+	reader := protocol.NewReader(buffer, 0, true)
+	SubChunkOffsets(reader, count, &decoded)
+	if reader.Err() == nil {
+		t.Fatal("oversized sub-chunk request was accepted")
+	}
 }

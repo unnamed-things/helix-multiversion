@@ -1,6 +1,6 @@
 package packetio
 
-import "github.com/sandertv/gophertunnel/minecraft/protocol"
+import "github.com/helix-bedrock/protocol"
 
 // TransactionBody2193 omits the preview hand fields. Older clients only address
 // their main hand; the native model is populated with that explicit default.

@@ -1,7 +1,7 @@
 package mapping
 
 import (
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
+	"github.com/helix-bedrock/protocol"
 	"reflect"
 	"testing"
 )

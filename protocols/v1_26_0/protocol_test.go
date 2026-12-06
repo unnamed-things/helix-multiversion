@@ -14,8 +14,8 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 	"github.com/google/uuid"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
 )
 
 type packetFixture struct {
@@ -54,7 +54,7 @@ func wireFixtures() []packetFixture {
 			}
 		}},
 		{name: "camera_spline", new: func() packet.Packet {
-			return &packet.CameraSpline{Splines: []protocol.CameraSplineDefinition{{Name: "path", TotalTime: 2, SplineType: protocol.SplineTypeLinear, ControlPoints: []mgl32.Vec3{{1, 2, 3}}, ProgressKeyFrames: []protocol.CameraSplineProgressKeyFrame{{Value: 1, Time: 2, EaseType: protocol.Option(int32(protocol.EasingTypeOutQuad))}}, RotationKeyFrames: []protocol.CameraSplineRotationKeyFrame{{Value: mgl32.Vec3{4, 5, 6}, Time: 3}}}}}
+			return &packet.CameraSpline{Splines: []protocol.CameraSplineDefinition{{Name: "path", TotalTime: 2, SplineType: protocol.SplineTypeLinear, ControlPoints: []mgl32.Vec3{{1, 2, 3}}, ProgressKeyFrames: []protocol.CameraSplineProgressKeyFrame{{Progress: 1, Time: 2, Easing: protocol.Option("out_quad")}}, RotationKeyFrames: []protocol.CameraSplineRotationKeyFrame{{Rotation: mgl32.Vec3{4, 5, 6}, Time: 3}}}}}
 		}},
 		{name: "client_bound_data_driven_ui_close_screen", new: func() packet.Packet {
 			return &packet.ClientBoundDataDrivenUICloseScreen{}

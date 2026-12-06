@@ -3,12 +3,12 @@
 package v1_26_44
 
 import (
-	"github.com/sandertv/gophertunnel/minecraft"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	"github.com/shawtymarco/go-multiversion/internal/packetconv"
-	"github.com/shawtymarco/go-multiversion/mapping"
-	"github.com/shawtymarco/go-multiversion/protocols/v1_26_45"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
+	"github.com/helix-bedrock/protocol/version"
+	"github.com/unnamed-things/helix-multiversion/internal/packetconv"
+	"github.com/unnamed-things/helix-multiversion/mapping"
+	"github.com/unnamed-things/helix-multiversion/protocols/v1_26_45"
 )
 
 const (
@@ -18,21 +18,21 @@ const (
 	Version = "1.26.44"
 )
 
-// Protocol implements minecraft.Protocol for Minecraft Bedrock 1.26.40-1.26.44.
+// Protocol implements version.Protocol for Minecraft Bedrock 1.26.40-1.26.44.
 // These releases reuse protocol ID 2168, so outgoing conversions use the
 // connection's login GameVersion when a patch-specific layout is required.
 type Protocol struct {
-	base minecraft.Protocol
+	base version.Protocol
 }
 
 // New creates a Minecraft Bedrock protocol 2168 family adapter.
-func New() minecraft.Protocol {
+func New() version.Protocol {
 	return Protocol{base: v1_26_45.New()}
 }
 
 // NewWithBlockRegistry creates a protocol-2168 adapter using the shared
 // 1.26.40-1.26.45 registry baseline against protocol-2193 native data.
-func NewWithBlockRegistry(native mapping.BlockRegistry) (minecraft.Protocol, error) {
+func NewWithBlockRegistry(native mapping.BlockRegistry) (version.Protocol, error) {
 	base, err := v1_26_45.NewWithBlockRegistry(native)
 	if err != nil {
 		return nil, err
@@ -42,7 +42,7 @@ func NewWithBlockRegistry(native mapping.BlockRegistry) (minecraft.Protocol, err
 
 // NewWithRegistries validates the shared 1.26.40-1.26.45 block and item
 // snapshots before the protocol-2168 adapter is advertised.
-func NewWithRegistries(native mapping.BlockRegistry, nativeItems []protocol.ItemEntry) (minecraft.Protocol, error) {
+func NewWithRegistries(native mapping.BlockRegistry, nativeItems []protocol.ItemEntry) (version.Protocol, error) {
 	base, err := v1_26_45.NewWithRegistries(native, nativeItems)
 	if err != nil {
 		return nil, err
@@ -53,7 +53,7 @@ func NewWithRegistries(native mapping.BlockRegistry, nativeItems []protocol.Item
 func (Protocol) ID() int32   { return ID }
 func (Protocol) Ver() string { return Version }
 
-func (p Protocol) baseProtocol() minecraft.Protocol {
+func (p Protocol) baseProtocol() version.Protocol {
 	if p.base == nil {
 		return v1_26_45.New()
 	}
@@ -90,22 +90,22 @@ func (p Protocol) Packets(listener bool) packet.Pool {
 	return pool
 }
 
-func (p Protocol) NewReader(r minecraft.ByteReader, shieldID int32, enableLimits bool) protocol.IO {
+func (p Protocol) NewReader(r version.ByteReader, shieldID int32, enableLimits bool) protocol.IO {
 	return p.baseProtocol().NewReader(r, shieldID, enableLimits)
 }
 
-func (p Protocol) NewWriter(w minecraft.ByteWriter, shieldID int32) protocol.IO {
+func (p Protocol) NewWriter(w version.ByteWriter, shieldID int32) protocol.IO {
 	return p.baseProtocol().NewWriter(w, shieldID)
 }
 
-func (p Protocol) ConvertToLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
+func (p Protocol) ConvertToLatest(pk packet.Packet, conn version.Session) []packet.Packet {
 	if legacy, ok := pk.(*setScore); ok {
 		return []packet.Packet{legacy.latest()}
 	}
 	return p.baseProtocol().ConvertToLatest(pk, conn)
 }
 
-func (p Protocol) ConvertFromLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
+func (p Protocol) ConvertFromLatest(pk packet.Packet, conn version.Session) []packet.Packet {
 	pk = packetconv.LegacyStartGame(pk)
 	gameVersion := ""
 	if conn != nil {

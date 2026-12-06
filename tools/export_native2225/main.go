@@ -13,9 +13,9 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/sandertv/gophertunnel/minecraft/nbt"
-	"github.com/shawtymarco/go-multiversion/data/native2225"
-	format "github.com/shawtymarco/go-multiversion/internal/native2225"
+	"github.com/helix-bedrock/protocol/nbt"
+	"github.com/unnamed-things/helix-multiversion/data/native2225"
+	format "github.com/unnamed-things/helix-multiversion/internal/native2225"
 )
 
 func main() {
@@ -93,7 +93,7 @@ func export(root string) error {
 	}
 	manifest, err := json.MarshalIndent(map[string]any{
 		"version": "1.26.60.30", "protocol": 2225,
-		"source_repository":  "https://github.com/shawtymarco/go-multiversion",
+		"source_repository":  "https://github.com/unnamed-things/helix-multiversion",
 		"source_data_commit": "07388dcd962bb24eb7de996b0db26844e4404e38",
 		"source_directory":   "data/native2225", "block_network_ids": "hashes; source file indexes are local only",
 		"files": entries,

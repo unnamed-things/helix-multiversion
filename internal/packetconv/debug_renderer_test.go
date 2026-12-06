@@ -10,29 +10,29 @@ import (
 	"testing"
 
 	"github.com/go-gl/mathgl/mgl32"
-	"github.com/sandertv/gophertunnel/minecraft"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	"github.com/shawtymarco/go-multiversion/protocols/v1_16_100"
-	"github.com/shawtymarco/go-multiversion/protocols/v1_18_0"
-	"github.com/shawtymarco/go-multiversion/protocols/v1_18_10"
-	"github.com/shawtymarco/go-multiversion/protocols/v1_21_100"
-	"github.com/shawtymarco/go-multiversion/protocols/v1_21_110"
-	"github.com/shawtymarco/go-multiversion/protocols/v1_21_130"
-	"github.com/shawtymarco/go-multiversion/protocols/v1_21_40"
-	"github.com/shawtymarco/go-multiversion/protocols/v1_21_50"
-	"github.com/shawtymarco/go-multiversion/protocols/v1_26_0"
-	"github.com/shawtymarco/go-multiversion/protocols/v1_26_10"
-	"github.com/shawtymarco/go-multiversion/protocols/v1_26_20"
-	"github.com/shawtymarco/go-multiversion/protocols/v1_26_30"
-	"github.com/shawtymarco/go-multiversion/protocols/v1_26_44"
-	"github.com/shawtymarco/go-multiversion/protocols/v1_26_45"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
+	"github.com/helix-bedrock/protocol/version"
+	"github.com/unnamed-things/helix-multiversion/protocols/v1_16_100"
+	"github.com/unnamed-things/helix-multiversion/protocols/v1_18_0"
+	"github.com/unnamed-things/helix-multiversion/protocols/v1_18_10"
+	"github.com/unnamed-things/helix-multiversion/protocols/v1_21_100"
+	"github.com/unnamed-things/helix-multiversion/protocols/v1_21_110"
+	"github.com/unnamed-things/helix-multiversion/protocols/v1_21_130"
+	"github.com/unnamed-things/helix-multiversion/protocols/v1_21_40"
+	"github.com/unnamed-things/helix-multiversion/protocols/v1_21_50"
+	"github.com/unnamed-things/helix-multiversion/protocols/v1_26_0"
+	"github.com/unnamed-things/helix-multiversion/protocols/v1_26_10"
+	"github.com/unnamed-things/helix-multiversion/protocols/v1_26_20"
+	"github.com/unnamed-things/helix-multiversion/protocols/v1_26_30"
+	"github.com/unnamed-things/helix-multiversion/protocols/v1_26_44"
+	"github.com/unnamed-things/helix-multiversion/protocols/v1_26_45"
 )
 
-func debugRendererProtocols() []minecraft.Protocol {
-	return []minecraft.Protocol{v1_16_100.New(), v1_18_0.New(), v1_18_10.New(), v1_21_40.New(), v1_21_50.New(),
+func debugRendererProtocols() []version.Protocol {
+	return []version.Protocol{v1_16_100.New(), v1_18_0.New(), v1_18_10.New(), v1_21_40.New(), v1_21_50.New(),
 		v1_21_100.New(), v1_21_110.New(), v1_21_130.New(), v1_26_0.New(), v1_26_10.New(), v1_26_20.New(),
-		v1_26_30.New(), v1_26_44.New(), v1_26_45.New(), minecraft.DefaultProtocol}
+		v1_26_30.New(), v1_26_44.New(), v1_26_45.New(), version.Latest}
 }
 
 // The integer-action oracle follows c40bf828/2cb1e399 and
@@ -130,13 +130,11 @@ func TestLegacyDebugRendererFloatColoursAndInvalidInput(t *testing.T) {
 				}()},
 			} {
 				t.Run(invalid.name, func(t *testing.T) {
-					defer func() {
-						if recover() == nil {
-							t.Fatal("invalid legacy packet was accepted")
-						}
-					}()
 					pk := p.Packets(false)[packet.IDClientBoundDebugRenderer]()
-					pk.Marshal(p.NewReader(bytes.NewBuffer(invalid.data), -1, true))
+					buf := bytes.NewBuffer(invalid.data)
+					if packet.DecodeWith(pk, p.NewReader(buf, -1, true), buf) == nil {
+						t.Fatal("invalid legacy packet was accepted")
+					}
 				})
 			}
 		})

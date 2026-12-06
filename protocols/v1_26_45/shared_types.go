@@ -2,11 +2,11 @@ package v1_26_45
 
 import (
 	"fmt"
-	"github.com/shawtymarco/go-multiversion/internal/packetio"
+	"github.com/unnamed-things/helix-multiversion/internal/packetio"
 
 	"github.com/go-gl/mathgl/mgl32"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/shawtymarco/go-multiversion/internal/packetconv"
+	"github.com/helix-bedrock/protocol"
+	"github.com/unnamed-things/helix-multiversion/internal/packetconv"
 )
 
 func marshalInventoryAction(io *wireIO, action *protocol.InventoryAction) {
@@ -193,9 +193,9 @@ var easingNames = [...]string{
 func marshalEnvironmentAttribute(io *wireIO, value *protocol.EnvironmentAttributeData) {
 	legacy := packetio.EnvironmentFromNative(value)
 	io.String(&legacy.AttributeName)
-	protocol.OptionalMarshaler(io.directional(), &legacy.FromAttribute)
-	protocol.Single(io.directional(), &legacy.Attribute)
-	protocol.OptionalMarshaler(io.directional(), &legacy.ToAttribute)
+	packetio.OptionalAttributeData2193(io.directional(), &legacy.FromAttribute)
+	packetio.AttributeData2193(io.directional(), &legacy.Attribute)
+	packetio.OptionalAttributeData2193(io.directional(), &legacy.ToAttribute)
 	io.Uint32(&legacy.CurrentTransitionTicks)
 	io.Uint32(&legacy.TotalTransitionTicks)
 	easing := "linear"
@@ -255,7 +255,7 @@ func marshalEntityDiagnostic(io *wireIO, value *protocol.EntityDiagnosticTimingI
 func marshalTextShape(io *wireIO, shape *protocol.TextShape) {
 	io.String(&shape.Text)
 	io.Bool(&shape.UseRotation)
-	protocol.OptionalFunc(io, &shape.BackgroundColour, io.BEARGB)
+	protocol.OptionalFunc(io, &shape.BackgroundColour, io.ARGB)
 	io.Bool(&shape.DepthTest)
 	io.Bool(&shape.ShowBackface)
 	io.Bool(&shape.ShowBackfaceText)

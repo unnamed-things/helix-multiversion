@@ -5,21 +5,21 @@ import (
 	"log/slog"
 	"sync"
 
-	"github.com/sandertv/gophertunnel/minecraft"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
+	"github.com/helix-bedrock/protocol/version"
 )
 
 type lazyProtocol struct {
 	id      int32
 	ver     string
-	builder func() (minecraft.Protocol, error)
+	builder func() (version.Protocol, error)
 	once    sync.Once
-	proto   minecraft.Protocol
+	proto   version.Protocol
 	err     error
 }
 
-func newLazy(id int32, ver string, builder func() (minecraft.Protocol, error)) *lazyProtocol {
+func newLazy(id int32, ver string, builder func() (version.Protocol, error)) *lazyProtocol {
 	return &lazyProtocol{
 		id:      id,
 		ver:     ver,
@@ -27,7 +27,7 @@ func newLazy(id int32, ver string, builder func() (minecraft.Protocol, error)) *
 	}
 }
 
-func (p *lazyProtocol) load() (minecraft.Protocol, error) {
+func (p *lazyProtocol) load() (version.Protocol, error) {
 	p.once.Do(func() {
 		p.proto, p.err = p.builder()
 		if p.err != nil {
@@ -49,7 +49,7 @@ func (p *lazyProtocol) Packets(listener bool) packet.Pool {
 	return proto.Packets(listener)
 }
 
-func (p *lazyProtocol) NewReader(r minecraft.ByteReader, shieldID int32, limits bool) protocol.IO {
+func (p *lazyProtocol) NewReader(r version.ByteReader, shieldID int32, limits bool) protocol.IO {
 	proto, err := p.load()
 	if err != nil {
 		return nil
@@ -57,7 +57,7 @@ func (p *lazyProtocol) NewReader(r minecraft.ByteReader, shieldID int32, limits 
 	return proto.NewReader(r, shieldID, limits)
 }
 
-func (p *lazyProtocol) NewWriter(w minecraft.ByteWriter, shieldID int32) protocol.IO {
+func (p *lazyProtocol) NewWriter(w version.ByteWriter, shieldID int32) protocol.IO {
 	proto, err := p.load()
 	if err != nil {
 		return nil
@@ -65,7 +65,7 @@ func (p *lazyProtocol) NewWriter(w minecraft.ByteWriter, shieldID int32) protoco
 	return proto.NewWriter(w, shieldID)
 }
 
-func (p *lazyProtocol) ConvertFromLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
+func (p *lazyProtocol) ConvertFromLatest(pk packet.Packet, conn version.Session) []packet.Packet {
 	proto, err := p.load()
 	if err != nil {
 		return nil
@@ -73,7 +73,7 @@ func (p *lazyProtocol) ConvertFromLatest(pk packet.Packet, conn *minecraft.Conn)
 	return proto.ConvertFromLatest(pk, conn)
 }
 
-func (p *lazyProtocol) ConvertToLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
+func (p *lazyProtocol) ConvertToLatest(pk packet.Packet, conn version.Session) []packet.Packet {
 	proto, err := p.load()
 	if err != nil {
 		return nil
@@ -127,7 +127,7 @@ func (p *lazyProtocol) FallbackReportJSON() ([]byte, error) {
 	return nil, fmt.Errorf("protocol does not support fallback report")
 }
 
-func (p *lazyProtocol) Unwrap() (minecraft.Protocol, error) {
+func (p *lazyProtocol) Unwrap() (version.Protocol, error) {
 	return p.load()
 }
 
@@ -135,7 +135,7 @@ type lazyProtocol118 struct {
 	*lazyProtocol
 }
 
-func newLazy118(id int32, ver string, builder func() (minecraft.Protocol, error)) *lazyProtocol118 {
+func newLazy118(id int32, ver string, builder func() (version.Protocol, error)) *lazyProtocol118 {
 	return &lazyProtocol118{lazyProtocol: newLazy(id, ver, builder)}
 }
 
@@ -151,7 +151,7 @@ type lazyProtocol116 struct {
 	*lazyProtocol118
 }
 
-func newLazy116(id int32, ver string, builder func() (minecraft.Protocol, error)) *lazyProtocol116 {
+func newLazy116(id int32, ver string, builder func() (version.Protocol, error)) *lazyProtocol116 {
 	return &lazyProtocol116{lazyProtocol118: newLazy118(id, ver, builder)}
 }
 

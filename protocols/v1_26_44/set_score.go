@@ -1,8 +1,8 @@
 package v1_26_44
 
 import (
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
 )
 
 // setScore uses the 1.26.44 scoreboard entry layout. In this release, a

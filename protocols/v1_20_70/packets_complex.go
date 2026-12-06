@@ -4,8 +4,8 @@ import (
 	"math"
 
 	"github.com/go-gl/mathgl/mgl32"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
 )
 
 const (
@@ -120,10 +120,10 @@ func marshalPlayerList(io *wireIO, raw packet.Packet) {
 	if action == protocol.PlayerListActionAdd {
 		for i := range pk.Entries {
 			{
-				trusted, _ := pk.Entries[i].Skin.Trusted.Value()
+				trusted := pk.Entries[i].Skin.Trusted
 				io.Bool(&trusted)
 				if io.reading {
-					pk.Entries[i].Skin.Trusted = protocol.Option(trusted)
+					pk.Entries[i].Skin.Trusted = trusted
 				}
 			}
 		}

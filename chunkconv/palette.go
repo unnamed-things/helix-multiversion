@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
+	"github.com/helix-bedrock/protocol"
 )
 
 type Mapper func(uint32) (uint32, bool)

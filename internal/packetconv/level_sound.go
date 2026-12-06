@@ -1,6 +1,6 @@
 package packetconv
 
-import "github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+import "github.com/helix-bedrock/protocol/packet"
 
 // LegacyDoorSound preserves the target-era door toggle event used by
 // Dragonfly 5ac88dcd/677c8fa1. These clients predate distinct block-backed

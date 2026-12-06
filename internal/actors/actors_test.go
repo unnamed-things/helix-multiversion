@@ -3,9 +3,9 @@ package actors_test
 import (
 	"testing"
 
-	v419 "github.com/shawtymarco/go-multiversion/data/v419"
-	v475 "github.com/shawtymarco/go-multiversion/data/v475"
-	"github.com/shawtymarco/go-multiversion/internal/actors"
+	v419 "github.com/unnamed-things/helix-multiversion/data/v419"
+	v475 "github.com/unnamed-things/helix-multiversion/data/v475"
+	"github.com/unnamed-things/helix-multiversion/internal/actors"
 )
 
 func TestTranslate(t *testing.T) {

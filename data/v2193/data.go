@@ -7,9 +7,9 @@ import (
 	_ "embed"
 	"fmt"
 
-	"github.com/sandertv/gophertunnel/minecraft/nbt"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	v1001 "github.com/shawtymarco/go-multiversion/data/v1001"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/nbt"
+	v1001 "github.com/unnamed-things/helix-multiversion/data/v1001"
 )
 
 var (

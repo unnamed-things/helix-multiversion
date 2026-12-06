@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	v419data "github.com/shawtymarco/go-multiversion/data/v419"
-	"github.com/shawtymarco/go-multiversion/mapping"
+	v419data "github.com/unnamed-things/helix-multiversion/data/v419"
+	"github.com/unnamed-things/helix-multiversion/mapping"
 )
 
 type targetBlockItemKey struct {

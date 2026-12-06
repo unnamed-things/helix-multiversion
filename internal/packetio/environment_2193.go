@@ -1,6 +1,6 @@
 package packetio
 
-import "github.com/sandertv/gophertunnel/minecraft/protocol"
+import "github.com/helix-bedrock/protocol"
 
 // Environment2193 is the frozen pre-2223 environment wire model. Older codecs
 // marshal this view directly, without passing semantics through another version.

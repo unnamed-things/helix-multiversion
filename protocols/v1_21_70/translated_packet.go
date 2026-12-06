@@ -1,11 +1,11 @@
 package v1_21_70
 
 import (
-	"github.com/sandertv/gophertunnel/minecraft"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	"github.com/shawtymarco/go-multiversion/internal/packetconv"
-	"github.com/shawtymarco/go-multiversion/protocols/v1_26_45"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
+	"github.com/helix-bedrock/protocol/version"
+	"github.com/unnamed-things/helix-multiversion/internal/packetconv"
+	"github.com/unnamed-things/helix-multiversion/protocols/v1_26_45"
 )
 
 type packetMarshal func(*wireIO, packet.Packet)
@@ -31,7 +31,7 @@ func translated(pk packet.Packet, marshal packetMarshal) packet.Packet {
 	return &translatedPacket{inner: pk, marshal: marshal}
 }
 
-func downgradePacket(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
+func downgradePacket(pk packet.Packet, conn version.Session) []packet.Packet {
 	switch current := pk.(type) {
 	case *packet.PlayerList:
 		var additions, removals []protocol.PlayerListEntry

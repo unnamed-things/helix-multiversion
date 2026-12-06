@@ -3,7 +3,7 @@ package packetconv
 import (
 	"testing"
 
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/helix-bedrock/protocol/packet"
 )
 
 func TestMapPre12060ParticleEventType(t *testing.T) {

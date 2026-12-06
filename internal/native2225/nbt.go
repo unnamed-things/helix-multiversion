@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/sandertv/gophertunnel/minecraft/nbt"
+	"github.com/helix-bedrock/protocol/nbt"
 )
 
 // Marshal emits deterministic NetworkLittleEndian NBT without converting typed

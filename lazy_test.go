@@ -4,12 +4,12 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/sandertv/gophertunnel/minecraft"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/helix-bedrock/protocol/packet"
+	"github.com/helix-bedrock/protocol/version"
 )
 
 type dummyProto struct {
-	minecraft.Protocol
+	version.Protocol
 	mapped uint32
 }
 
@@ -27,7 +27,7 @@ func (d *dummyProto) Packets(listener bool) packet.Pool {
 
 func TestLazyProtocolLoadOnDemand(t *testing.T) {
 	var built atomic.Int32
-	lazy := newLazy(999, "1.99.9", func() (minecraft.Protocol, error) {
+	lazy := newLazy(999, "1.99.9", func() (version.Protocol, error) {
 		built.Add(1)
 		return &dummyProto{mapped: 100}, nil
 	})

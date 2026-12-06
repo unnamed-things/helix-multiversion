@@ -6,7 +6,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
+	"github.com/helix-bedrock/protocol"
 )
 
 // appendCustomItemDefinitions extends a historical snapshot with non-vanilla,

@@ -1,8 +1,8 @@
 package v1_21_80
 
 import (
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
 )
 
 const idSetMovementAuthority800 = uint32(packet.IDCameraAimAssistPresets - 1)

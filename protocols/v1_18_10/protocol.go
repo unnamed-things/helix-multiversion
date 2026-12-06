@@ -5,14 +5,14 @@ package v1_18_10
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/shawtymarco/go-multiversion/internal/packetconv"
+	"github.com/unnamed-things/helix-multiversion/internal/packetconv"
 	"sort"
 
-	"github.com/sandertv/gophertunnel/minecraft"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	"github.com/shawtymarco/go-multiversion/mapping"
-	v975 "github.com/shawtymarco/go-multiversion/protocols/v1_26_20"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
+	"github.com/helix-bedrock/protocol/version"
+	"github.com/unnamed-things/helix-multiversion/mapping"
+	v975 "github.com/unnamed-things/helix-multiversion/protocols/v1_26_20"
 )
 
 const (
@@ -21,7 +21,7 @@ const (
 )
 
 type Protocol struct {
-	base    minecraft.Protocol
+	base    version.Protocol
 	runtime *runtimeData
 }
 
@@ -47,13 +47,13 @@ type fallbackBlock struct {
 	TargetRuntimeID uint32             `json:"target_runtime_id"`
 }
 
-func New() minecraft.Protocol { return &Protocol{base: v975.New()} }
+func New() version.Protocol { return &Protocol{base: v975.New()} }
 
-func NewWithBlockRegistry(native mapping.BlockRegistry) (minecraft.Protocol, error) {
+func NewWithBlockRegistry(native mapping.BlockRegistry) (version.Protocol, error) {
 	return NewWithRegistries(native, nil)
 }
 
-func NewWithRegistries(native mapping.BlockRegistry, nativeItems []protocol.ItemEntry) (minecraft.Protocol, error) {
+func NewWithRegistries(native mapping.BlockRegistry, nativeItems []protocol.ItemEntry) (version.Protocol, error) {
 	runtime, err := newRuntimeData(native, nativeItems)
 	if err != nil {
 		return nil, err
@@ -184,15 +184,15 @@ func (p Protocol) Packets(listener bool) packet.Pool {
 	return pool
 }
 
-func (p Protocol) NewReader(r minecraft.ByteReader, shieldID int32, enableLimits bool) protocol.IO {
+func (p Protocol) NewReader(r version.ByteReader, shieldID int32, enableLimits bool) protocol.IO {
 	return &wireReader{wireIO: newWireIO(p.base.NewReader(r, shieldID, enableLimits), true, p.runtime)}
 }
 
-func (p Protocol) NewWriter(w minecraft.ByteWriter, shieldID int32) protocol.IO {
+func (p Protocol) NewWriter(w version.ByteWriter, shieldID int32) protocol.IO {
 	return &wireWriter{wireIO: newWireIO(p.base.NewWriter(w, shieldID), false, p.runtime)}
 }
 
-func (p Protocol) ConvertToLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
+func (p Protocol) ConvertToLatest(pk packet.Packet, conn version.Session) []packet.Packet {
 	if _, legacyOnly := pk.(legacyOnlyPacket); legacyOnly {
 		return nil
 	}
@@ -213,7 +213,7 @@ func (p Protocol) ConvertToLatest(pk packet.Packet, conn *minecraft.Conn) []pack
 	return converted
 }
 
-func (p Protocol) ConvertFromLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
+func (p Protocol) ConvertFromLatest(pk packet.Packet, conn version.Session) []packet.Packet {
 	pk = packetconv.LegacyStartGame(pk)
 	if packetconv.UnsupportedNativePacket(pk) {
 		return nil

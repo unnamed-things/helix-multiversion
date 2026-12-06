@@ -8,7 +8,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/sandertv/gophertunnel/minecraft/nbt"
+	"github.com/helix-bedrock/protocol/nbt"
 )
 
 func TestSnapshotsDecode(t *testing.T) {

@@ -3,7 +3,7 @@ package v1_18_0
 import (
 	"testing"
 
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/helix-bedrock/protocol/packet"
 )
 
 func TestLegacyParticleRegistryShiftRoundTrip(t *testing.T) {

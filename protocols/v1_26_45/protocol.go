@@ -3,12 +3,12 @@
 package v1_26_45
 
 import (
-	"github.com/sandertv/gophertunnel/minecraft"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	"github.com/shawtymarco/go-multiversion/internal/packetconv"
-	"github.com/shawtymarco/go-multiversion/mapping"
-	"github.com/shawtymarco/go-multiversion/protocols/v1_26_50"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
+	"github.com/helix-bedrock/protocol/version"
+	"github.com/unnamed-things/helix-multiversion/internal/packetconv"
+	"github.com/unnamed-things/helix-multiversion/mapping"
+	"github.com/unnamed-things/helix-multiversion/protocols/v1_26_50"
 )
 
 const (
@@ -29,13 +29,13 @@ type MappingReport struct {
 	ItemFallbacks              []mapping.ItemFallback
 }
 
-func New() minecraft.Protocol { return &Protocol{} }
+func New() version.Protocol { return &Protocol{} }
 
-func NewWithBlockRegistry(native mapping.BlockRegistry) (minecraft.Protocol, error) {
+func NewWithBlockRegistry(native mapping.BlockRegistry) (version.Protocol, error) {
 	return NewWithRegistries(native, nil)
 }
 
-func NewWithRegistries(native mapping.BlockRegistry, nativeItems []protocol.ItemEntry) (minecraft.Protocol, error) {
+func NewWithRegistries(native mapping.BlockRegistry, nativeItems []protocol.ItemEntry) (version.Protocol, error) {
 	runtime, err := newRuntimeData(native, nativeItems)
 	if err != nil {
 		return nil, err
@@ -109,19 +109,19 @@ func (Protocol) Packets(listener bool) packet.Pool {
 	return pool
 }
 
-func (p Protocol) NewReader(r minecraft.ByteReader, shieldID int32, enableLimits bool) protocol.IO {
+func (p Protocol) NewReader(r version.ByteReader, shieldID int32, enableLimits bool) protocol.IO {
 	return &wireReader{wireIO: newWireIO(protocol.NewReader(r, shieldID, enableLimits), true, p.runtime)}
 }
 
-func (p Protocol) NewWriter(w minecraft.ByteWriter, shieldID int32) protocol.IO {
+func (p Protocol) NewWriter(w version.ByteWriter, shieldID int32) protocol.IO {
 	return &wireWriter{wireIO: newWireIO(protocol.NewWriter(w, shieldID), false, p.runtime)}
 }
 
-func (p Protocol) ConvertToLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
+func (p Protocol) ConvertToLatest(pk packet.Packet, conn version.Session) []packet.Packet {
 	return p.convertToLatest(pk, conn)
 }
 
-func (p Protocol) convertToLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
+func (p Protocol) convertToLatest(pk packet.Packet, conn version.Session) []packet.Packet {
 	pk = v1_26_50.UnwrapWirePacket(pk)
 	if translated, ok := pk.(*translatedPacket); ok {
 		pk = translated.inner
@@ -129,7 +129,7 @@ func (p Protocol) convertToLatest(pk packet.Packet, conn *minecraft.Conn) []pack
 	return p.convertGameplayToLatest(pk, conn)
 }
 
-func (p Protocol) ConvertFromLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
+func (p Protocol) ConvertFromLatest(pk packet.Packet, conn version.Session) []packet.Packet {
 	pk = packetconv.LegacyStartGame(pk)
 	mapped := p.convertGameplayFromLatest(pk, conn)
 	converted := make([]packet.Packet, 0, len(mapped))

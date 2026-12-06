@@ -1,6 +1,6 @@
 package v1_18_0
 
-import "github.com/sandertv/gophertunnel/minecraft/protocol"
+import "github.com/helix-bedrock/protocol"
 
 type wireIO struct {
 	protocol.IO

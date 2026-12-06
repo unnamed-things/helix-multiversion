@@ -7,8 +7,8 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
 )
 
 func marshalPlayerList(io *wireIO, raw packet.Packet) {
@@ -39,10 +39,10 @@ func marshalPlayerList(io *wireIO, raw packet.Packet) {
 	if action == protocol.PlayerListActionAdd {
 		for index := range pk.Entries {
 			{
-				trusted, _ := pk.Entries[index].Skin.Trusted.Value()
+				trusted := pk.Entries[index].Skin.Trusted
 				io.Bool(&trusted)
 				if io.reading {
-					pk.Entries[index].Skin.Trusted = protocol.Option(trusted)
+					pk.Entries[index].Skin.Trusted = trusted
 				}
 			}
 		}
@@ -72,10 +72,10 @@ func marshalPlayerSkin(io *wireIO, raw packet.Packet) {
 	io.String(&pk.NewSkinName)
 	io.String(&pk.OldSkinName)
 	{
-		trusted, _ := pk.Skin.Trusted.Value()
+		trusted := pk.Skin.Trusted
 		io.Bool(&trusted)
 		if io.reading {
-			pk.Skin.Trusted = protocol.Option(trusted)
+			pk.Skin.Trusted = trusted
 		}
 	}
 }

@@ -2,8 +2,8 @@ package v1_26_20
 
 import (
 	"fmt"
-	"github.com/shawtymarco/go-multiversion/internal/packetio"
-	"github.com/shawtymarco/go-multiversion/protocols/v1_26_45"
+	"github.com/unnamed-things/helix-multiversion/internal/packetio"
+	"github.com/unnamed-things/helix-multiversion/protocols/v1_26_45"
 	"image/color"
 	"reflect"
 	"sort"
@@ -12,8 +12,8 @@ import (
 
 	"github.com/go-gl/mathgl/mgl32"
 	"github.com/google/uuid"
-	"github.com/sandertv/gophertunnel/minecraft/nbt"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/nbt"
 )
 
 func marshalEntityMetadata(io *wireIO, metadata *protocol.EntityMetadata) {

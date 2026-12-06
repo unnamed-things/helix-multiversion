@@ -1,8 +1,8 @@
 package v1_20_10
 
 import (
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	v594 "github.com/shawtymarco/go-multiversion/data/v594"
+	"github.com/helix-bedrock/protocol/packet"
+	v594 "github.com/unnamed-things/helix-multiversion/data/v594"
 )
 
 func marshalBiomeDefinitionList(io *wireIO, _ packet.Packet) {

@@ -1,8 +1,8 @@
 package v1_20_0
 
 import (
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
 )
 
 func marshalUpdateAttributes589(io *wireIO, raw packet.Packet) {

@@ -2,7 +2,7 @@ package packetio
 
 import (
 	"fmt"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
+	"github.com/helix-bedrock/protocol"
 )
 
 const (

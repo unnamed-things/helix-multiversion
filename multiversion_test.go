@@ -3,7 +3,7 @@ package multiversion_test
 import (
 	"testing"
 
-	multiversion "github.com/shawtymarco/go-multiversion"
+	multiversion "github.com/unnamed-things/helix-multiversion"
 )
 
 func TestProtocols(t *testing.T) {

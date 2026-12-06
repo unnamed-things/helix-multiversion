@@ -5,14 +5,14 @@ package v1_21_120
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/shawtymarco/go-multiversion/internal/packetconv"
-	"github.com/shawtymarco/go-multiversion/protocols/v1_26_45"
+	"github.com/unnamed-things/helix-multiversion/internal/packetconv"
+	"github.com/unnamed-things/helix-multiversion/protocols/v1_26_45"
 	"sort"
 
-	"github.com/sandertv/gophertunnel/minecraft"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	"github.com/shawtymarco/go-multiversion/mapping"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
+	"github.com/helix-bedrock/protocol/version"
+	"github.com/unnamed-things/helix-multiversion/mapping"
 )
 
 const (
@@ -26,7 +26,7 @@ const (
 	HotfixVersion = "1.21.124"
 )
 
-// Protocol implements minecraft.Protocol for stable Minecraft 1.21.120-1.21.124.
+// Protocol implements version.Protocol for stable Minecraft 1.21.120-1.21.124.
 // Registry-aware consumers may advertise it after construction.
 // registry and chunk conversion are complete.
 type Protocol struct {
@@ -60,17 +60,17 @@ type fallbackBlock struct {
 }
 
 // New creates a protocol 859 wire adapter.
-func New() minecraft.Protocol { return &Protocol{} }
+func New() version.Protocol { return &Protocol{} }
 
 // NewWithBlockRegistry creates a fully configured protocol-859 adapter using
 // the current native block registry for direct semantic mappings.
-func NewWithBlockRegistry(native mapping.BlockRegistry) (minecraft.Protocol, error) {
+func NewWithBlockRegistry(native mapping.BlockRegistry) (version.Protocol, error) {
 	return NewWithRegistries(native, nil)
 }
 
 // NewWithRegistries creates a fully configured adapter and validates both the
 // current block and item registries before it may be advertised.
-func NewWithRegistries(native mapping.BlockRegistry, nativeItems []protocol.ItemEntry) (minecraft.Protocol, error) {
+func NewWithRegistries(native mapping.BlockRegistry, nativeItems []protocol.ItemEntry) (version.Protocol, error) {
 	runtime, err := newRuntimeData(native, nativeItems)
 	if err != nil {
 		return nil, err
@@ -95,12 +95,12 @@ func (p Protocol) Ver() string {
 }
 
 // NewHotfixWithBlockRegistry creates the adapter of the Hotfix protocol from a native block registry.
-func NewHotfixWithBlockRegistry(native mapping.BlockRegistry) (minecraft.Protocol, error) {
+func NewHotfixWithBlockRegistry(native mapping.BlockRegistry) (version.Protocol, error) {
 	return NewHotfixWithRegistries(native, nil)
 }
 
 // NewHotfixWithRegistries creates the adapter of Minecraft 1.21.124, which has the wire and registries of 1.21.120.
-func NewHotfixWithRegistries(native mapping.BlockRegistry, nativeItems []protocol.ItemEntry) (minecraft.Protocol, error) {
+func NewHotfixWithRegistries(native mapping.BlockRegistry, nativeItems []protocol.ItemEntry) (version.Protocol, error) {
 	runtime, err := newRuntimeData(native, nativeItems)
 	if err != nil {
 		return nil, err
@@ -232,24 +232,24 @@ func (Protocol) Packets(listener bool) packet.Pool {
 	return pool
 }
 
-func (p Protocol) NewReader(r minecraft.ByteReader, shieldID int32, enableLimits bool) protocol.IO {
+func (p Protocol) NewReader(r version.ByteReader, shieldID int32, enableLimits bool) protocol.IO {
 	base := newWireIO(protocol.NewReader(r, shieldID, enableLimits), true, p.runtime)
 	return &wireReader{wireIO: base}
 }
 
-func (p Protocol) NewWriter(w minecraft.ByteWriter, shieldID int32) protocol.IO {
+func (p Protocol) NewWriter(w version.ByteWriter, shieldID int32) protocol.IO {
 	base := newWireIO(protocol.NewWriter(w, shieldID), false, p.runtime)
 	return &wireWriter{wireIO: base}
 }
 
-func (p Protocol) ConvertToLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
+func (p Protocol) ConvertToLatest(pk packet.Packet, conn version.Session) []packet.Packet {
 	if translated, ok := pk.(*translatedPacket); ok {
 		pk = translated.inner
 	}
 	return p.convertGameplayToLatest(v1_26_45.UnwrapWirePacket(pk), conn)
 }
 
-func (p Protocol) ConvertFromLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
+func (p Protocol) ConvertFromLatest(pk packet.Packet, conn version.Session) []packet.Packet {
 	pk = packetconv.LegacyStartGame(pk)
 	if packetconv.UnsupportedNativePacket(pk) {
 		return nil

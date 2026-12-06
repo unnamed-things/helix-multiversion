@@ -9,17 +9,17 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
-	"github.com/sandertv/gophertunnel/minecraft"
+	"github.com/helix-bedrock/protocol/version"
 	"os"
 	"path/filepath"
 	"reflect"
 	"slices"
 	"sort"
 
-	"github.com/sandertv/gophertunnel/minecraft/nbt"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	format "github.com/shawtymarco/go-multiversion/internal/native2225"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/nbt"
+	"github.com/helix-bedrock/protocol/packet"
+	format "github.com/unnamed-things/helix-multiversion/internal/native2225"
 )
 
 type fileHash struct {
@@ -49,7 +49,7 @@ func decode[T packet.Packet](b []byte, p T, shield int32) T {
 func verify(original, restored packet.Packet, shield int32) {
 	var b bytes.Buffer
 	restored.Marshal(protocol.NewWriter(&b, shield))
-	factory, ok := minecraft.DefaultProtocol.Packets(false)[original.ID()]
+	factory, ok := version.Latest.Packets(false)[original.ID()]
 	if !ok {
 		panic("missing packet factory")
 	}

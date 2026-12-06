@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/shawtymarco/go-multiversion/mapping"
+	"github.com/unnamed-things/helix-multiversion/mapping"
 )
 
 type fallbackProperty struct {

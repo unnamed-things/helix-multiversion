@@ -1,6 +1,6 @@
 package v1_26_30
 
-import "github.com/sandertv/gophertunnel/minecraft/protocol"
+import "github.com/helix-bedrock/protocol"
 
 // wireIO keeps current primitive operations while replacing compound
 // operations whose protocol-1001 layout differs from native.

@@ -5,11 +5,11 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/sandertv/gophertunnel/minecraft/nbt"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	"github.com/shawtymarco/go-multiversion/internal/packetconv"
-	"github.com/shawtymarco/go-multiversion/internal/packetio"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/nbt"
+	"github.com/helix-bedrock/protocol/packet"
+	"github.com/unnamed-things/helix-multiversion/internal/packetconv"
+	"github.com/unnamed-things/helix-multiversion/internal/packetio"
 )
 
 func marshalStartGame(io protocol.IO, raw packet.Packet, reading bool) {
@@ -375,7 +375,7 @@ func marshalSkin(r protocol.IO, x *protocol.Skin) {
 	r.String(&x.CapeID)
 	r.String(&x.FullID)
 	r.Uint8(&x.ArmSize)
-	r.BEARGB(&x.SkinColour)
+	r.ARGB(&x.SkinColour)
 	protocol.Slice(r, &x.PersonaPieces)
 	protocol.Slice(r, &x.PieceTintColours)
 	if err := validateSkin(*x); err != nil {
@@ -387,11 +387,11 @@ func marshalSkin(r protocol.IO, x *protocol.Skin) {
 	r.Bool(&x.PrimaryUser)
 	r.Bool(&x.OverrideAppearance)
 	trusted := "false"
-	if t, _ := x.Trusted.Value(); t {
+	if x.Trusted {
 		trusted = "true"
 	}
 	r.String(&trusted)
-	x.Trusted = protocol.Option(strings.EqualFold(trusted, "true"))
+	x.Trusted = strings.EqualFold(trusted, "true")
 	r.String(&x.ProfileHash)
 
 }
@@ -431,7 +431,7 @@ func marshalPlayerListEntry(r protocol.IO, x *protocol.PlayerListEntry, reading 
 	r.Bool(&x.Teacher)
 	r.Bool(&x.Host)
 	r.Bool(&x.SubClient)
-	r.BEARGB(&x.PlayerColour)
+	r.ARGB(&x.PlayerColour)
 
 }
 func playerListAction(r protocol.IO, action *byte) {

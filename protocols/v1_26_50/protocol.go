@@ -3,12 +3,12 @@
 package v1_26_50
 
 import (
-	"github.com/sandertv/gophertunnel/minecraft"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	v2193 "github.com/shawtymarco/go-multiversion/data/v2193"
-	"github.com/shawtymarco/go-multiversion/internal/packetio"
-	"github.com/shawtymarco/go-multiversion/mapping"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
+	"github.com/helix-bedrock/protocol/version"
+	v2193 "github.com/unnamed-things/helix-multiversion/data/v2193"
+	"github.com/unnamed-things/helix-multiversion/internal/packetio"
+	"github.com/unnamed-things/helix-multiversion/mapping"
 	"strings"
 )
 
@@ -26,13 +26,13 @@ type MappingReport struct {
 	ItemFallbacks              []mapping.ItemFallback
 }
 
-func New() minecraft.Protocol { return &Protocol{} }
+func New() version.Protocol { return &Protocol{} }
 
-func NewWithBlockRegistry(native mapping.BlockRegistry) (minecraft.Protocol, error) {
+func NewWithBlockRegistry(native mapping.BlockRegistry) (version.Protocol, error) {
 	return NewWithRegistries(native, nil)
 }
 
-func NewWithRegistries(native mapping.BlockRegistry, items []protocol.ItemEntry) (minecraft.Protocol, error) {
+func NewWithRegistries(native mapping.BlockRegistry, items []protocol.ItemEntry) (version.Protocol, error) {
 	runtime, err := newRuntimeData(native, items)
 	if err != nil {
 		return nil, err
@@ -101,17 +101,17 @@ func (r *reader) StackRequestAction(value *protocol.StackRequestAction) {
 func (w *writer) StackRequestAction(value *protocol.StackRequestAction) {
 	packetio.StackRequestAction2193(w, value, false)
 }
-func (Protocol) NewReader(r minecraft.ByteReader, shieldID int32, limits bool) protocol.IO {
+func (Protocol) NewReader(r version.ByteReader, shieldID int32, limits bool) protocol.IO {
 	return &reader{protocol.NewReader(r, shieldID, limits)}
 }
-func (Protocol) NewWriter(w minecraft.ByteWriter, shieldID int32) protocol.IO {
+func (Protocol) NewWriter(w version.ByteWriter, shieldID int32) protocol.IO {
 	return &writer{protocol.NewWriter(w, shieldID)}
 }
 
-func (p Protocol) ConvertToLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
+func (p Protocol) ConvertToLatest(pk packet.Packet, conn version.Session) []packet.Packet {
 	return p.convertGameplayToLatest(UnwrapWirePacket(pk), conn)
 }
-func (p Protocol) ConvertFromLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
+func (p Protocol) ConvertFromLatest(pk packet.Packet, conn version.Session) []packet.Packet {
 	if pk.ID() > packet.IDRecordStarted {
 		return nil
 	}
@@ -183,6 +183,10 @@ func WrapWirePacket(pk packet.Packet) packet.Packet {
 		marshal = marshalClientboundUpdateSoundData
 	case *packet.ClientBoundAttributeLayerSync:
 		marshal = marshalClientBoundAttributeLayerSync
+	case *packet.EditorNetwork:
+		marshal = func(io protocol.IO, raw packet.Packet, _ bool) {
+			packetio.EditorNetworkLegacy(io, raw.(*packet.EditorNetwork))
+		}
 	}
 	if marshal == nil {
 		return pk

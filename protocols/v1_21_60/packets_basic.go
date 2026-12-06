@@ -3,9 +3,9 @@ package v1_21_60
 import (
 	"image/color"
 
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	"github.com/shawtymarco/go-multiversion/internal/packetio"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
+	"github.com/unnamed-things/helix-multiversion/internal/packetio"
 )
 
 const (
@@ -246,10 +246,10 @@ func marshalPlayerSkin(io *wireIO, raw packet.Packet) {
 	io.String(&pk.NewSkinName)
 	io.String(&pk.OldSkinName)
 	{
-		trusted, _ := pk.Skin.Trusted.Value()
+		trusted := pk.Skin.Trusted
 		io.Bool(&trusted)
 		if io.reading {
-			pk.Skin.Trusted = protocol.Option(trusted)
+			pk.Skin.Trusted = trusted
 		}
 	}
 }

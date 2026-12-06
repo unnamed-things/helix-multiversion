@@ -1,11 +1,18 @@
-# go-multiversion
+# helix-multiversion
 
-Minecraft Bedrock protocol compatibility library for Dragonfly and other
-gophertunnel-based servers.
+Minecraft Bedrock protocol compatibility library for the Helix engine, ported from
+go-multiversion (see `CREDITS.md`). The native model is the Helix protocol
+(`github.com/helix-bedrock/protocol`, through the `unnamed-things/helix-protocol` fork);
+the engine picks an adapter per connection through `network.Config.Protocols`.
+Where Helix encodes a 1.26.60 packet differently from the gophertunnel native model the
+adapters were written against, older protocols keep their own layout in `internal/packetio`
+(`EditorNetworkLegacy`, `AttributeData2193`). Not yet reconciled and not covered by
+oracles: the LevelEvent particle numbering, `CameraPresetAimAssist.TargetMode` (int32 in
+gophertunnel, uint8 in Helix) and `PlayerVideoCapture`.
 
 ## Scope
 
-- Keep gophertunnel's current protocol as the native server model.
+- Keep the Helix protocol as the native server model.
 - Implement older client protocols under `protocols/v<version>/`.
 - Own version-specific packet pools, wire layouts, and bidirectional packet
   conversion.

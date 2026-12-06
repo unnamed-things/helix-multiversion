@@ -2,7 +2,7 @@ package v1_20_0
 
 import (
 	"github.com/go-gl/mathgl/mgl32"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
+	"github.com/helix-bedrock/protocol"
 )
 
 // wireIO keeps current primitive operations while replacing compound

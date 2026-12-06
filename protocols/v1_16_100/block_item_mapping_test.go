@@ -4,10 +4,10 @@ import (
 	"testing"
 
 	"github.com/df-mc/worldupgrader/blockupgrader"
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	v419data "github.com/shawtymarco/go-multiversion/data/v419"
-	"github.com/shawtymarco/go-multiversion/mapping"
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
+	v419data "github.com/unnamed-things/helix-multiversion/data/v419"
+	"github.com/unnamed-things/helix-multiversion/mapping"
 )
 
 type blockItemTestRegistry struct {

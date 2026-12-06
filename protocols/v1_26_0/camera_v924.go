@@ -1,8 +1,10 @@
 package v1_26_0
 
 import (
-	"github.com/sandertv/gophertunnel/minecraft/protocol"
-	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"slices"
+
+	"github.com/helix-bedrock/protocol"
+	"github.com/helix-bedrock/protocol/packet"
 )
 
 func marshalCameraInstruction(io *wireIO, raw packet.Packet) {
@@ -82,21 +84,59 @@ func marshalCameraRotationOption924(io *wireIO, value *protocol.CameraRotationOp
 	}
 }
 
+// easings924 are the easing names native key frames carry, by the numeric easing type
+// protocol 924 writes; types after in_out_elastic are unknown to it.
+var easings924 = []string{
+	protocol.EasingTypeLinear:       "linear",
+	protocol.EasingTypeSpring:       "spring",
+	protocol.EasingTypeInQuad:       "in_quad",
+	protocol.EasingTypeOutQuad:      "out_quad",
+	protocol.EasingTypeInOutQuad:    "in_out_quad",
+	protocol.EasingTypeInCubic:      "in_cubic",
+	protocol.EasingTypeOutCubic:     "out_cubic",
+	protocol.EasingTypeInOutCubic:   "in_out_cubic",
+	protocol.EasingTypeInQuart:      "in_quart",
+	protocol.EasingTypeOutQuart:     "out_quart",
+	protocol.EasingTypeInOutQuart:   "in_out_quart",
+	protocol.EasingTypeInQuint:      "in_quint",
+	protocol.EasingTypeOutQuint:     "out_quint",
+	protocol.EasingTypeInOutQuint:   "in_out_quint",
+	protocol.EasingTypeInSine:       "in_sine",
+	protocol.EasingTypeOutSine:      "out_sine",
+	protocol.EasingTypeInOutSine:    "in_out_sine",
+	protocol.EasingTypeInExpo:       "in_expo",
+	protocol.EasingTypeOutExpo:      "out_expo",
+	protocol.EasingTypeInOutExpo:    "in_out_expo",
+	protocol.EasingTypeInCirc:       "in_circ",
+	protocol.EasingTypeOutCirc:      "out_circ",
+	protocol.EasingTypeInOutCirc:    "in_out_circ",
+	protocol.EasingTypeInBounce:     "in_bounce",
+	protocol.EasingTypeOutBounce:    "out_bounce",
+	protocol.EasingTypeInOutBounce:  "in_out_bounce",
+	protocol.EasingTypeInBack:       "in_back",
+	protocol.EasingTypeOutBack:      "out_back",
+	protocol.EasingTypeInOutBack:    "in_out_back",
+	protocol.EasingTypeInElastic:    "in_elastic",
+	protocol.EasingTypeOutElastic:   "out_elastic",
+	protocol.EasingTypeInOutElastic: "in_out_elastic",
+}
+
 // marshalCameraSplineEase924 encodes the optional easing of a spline definition key frame, which protocol
-// 924 writes as an optional uint8 rather than by name.
-func marshalCameraSplineEase924(io *wireIO, easeType *protocol.Optional[int32]) {
+// 924 writes as an optional uint8 rather than by name; names it does not know become linear.
+func marshalCameraSplineEase924(io *wireIO, easing *protocol.Optional[string]) {
 	var encoded protocol.Optional[uint8]
-	if value, ok := easeType.Value(); ok {
-		if value > protocol.EasingTypeInOutElastic {
-			value = protocol.EasingTypeLinear
-		}
-		encoded = protocol.Option(uint8(value))
+	if name, ok := easing.Value(); ok {
+		encoded = protocol.Option(uint8(max(slices.Index(easings924, name), protocol.EasingTypeLinear)))
 	}
 	protocol.OptionalFunc(io.directional(), &encoded, io.Uint8)
 	if io.reading {
-		*easeType = protocol.Optional[int32]{}
+		*easing = protocol.Optional[string]{}
 		if value, ok := encoded.Value(); ok {
-			*easeType = protocol.Option(int32(value))
+			name := easings924[protocol.EasingTypeLinear]
+			if int(value) < len(easings924) {
+				name = easings924[value]
+			}
+			*easing = protocol.Option(name)
 		}
 	}
 }
@@ -119,15 +159,15 @@ func marshalCameraSpline(io *wireIO, raw packet.Packet) {
 		protocol.FuncSlice(legacy.directional(), &definition.ControlPoints, legacy.Vec3)
 		protocol.FuncIOSlice(legacy.directional(), &definition.ProgressKeyFrames, func(raw protocol.IO, keyframe *protocol.CameraSplineProgressKeyFrame) {
 			w := asWireIO(raw)
-			w.Float32(&keyframe.Value)
+			w.Float32(&keyframe.Progress)
 			w.Float32(&keyframe.Time)
-			marshalCameraSplineEase924(w, &keyframe.EaseType)
+			marshalCameraSplineEase924(w, &keyframe.Easing)
 		})
 		protocol.FuncIOSlice(legacy.directional(), &definition.RotationKeyFrames, func(raw protocol.IO, keyframe *protocol.CameraSplineRotationKeyFrame) {
 			w := asWireIO(raw)
-			w.Vec3(&keyframe.Value)
+			w.Vec3(&keyframe.Rotation)
 			w.Float32(&keyframe.Time)
-			marshalCameraSplineEase924(w, &keyframe.EaseType)
+			marshalCameraSplineEase924(w, &keyframe.Easing)
 		})
 		if legacy.reading {
 			definition.SplineType = ""
