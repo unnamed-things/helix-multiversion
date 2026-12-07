@@ -8,8 +8,8 @@ import (
 	"github.com/unnamed-things/helix-multiversion/mapping"
 )
 
-// Config selects historical adapters without changing their protocol semantics.
-// The native protocol remains accepted by gophertunnel itself.
+// Config selects historical adapters and connects Helix hash-encoded chunks
+// to their target palette conversion. The listener accepts native separately.
 type Config struct {
 	// MinimumProtocol is an inclusive protocol ID floor. Zero enables the full
 	// supported catalogue. A floor never adds support for an unlisted protocol.
@@ -26,7 +26,9 @@ func (c Config) Validate() error {
 
 // ProtocolsWithRegistries builds the supported catalogue and applies the
 // configured floor before a listener accepts either modern or Login-first
-// clients. The existing package function retains its unrestricted behaviour.
+// clients. Hash registries also enable uncached chunk palette conversion for
+// modern historical adapters. Do not pre-convert these chunks in the caller.
+// The existing package function retains its unrestricted behaviour.
 func (c Config) ProtocolsWithRegistries(native mapping.BlockRegistry, items []protocol.ItemEntry) ([]version.Protocol, error) {
 	if err := c.Validate(); err != nil {
 		return nil, err
@@ -34,6 +36,13 @@ func (c Config) ProtocolsWithRegistries(native mapping.BlockRegistry, items []pr
 	protocols, err := ProtocolsWithRegistries(native, items)
 	if err != nil {
 		return nil, err
+	}
+	if _, hashed := native.(mapping.BlockHashRegistry); hashed {
+		for _, p := range protocols {
+			if lazy, ok := p.(*lazyProtocol); ok {
+				lazy.hashedChunks = true
+			}
+		}
 	}
 	return c.selectProtocols(protocols), nil
 }

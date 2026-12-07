@@ -8,15 +8,17 @@ import (
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/packet"
 	"github.com/helix-bedrock/protocol/version"
+	"github.com/unnamed-things/helix-multiversion/chunkconv"
 )
 
 type lazyProtocol struct {
-	id      int32
-	ver     string
-	builder func() (version.Protocol, error)
-	once    sync.Once
-	proto   version.Protocol
-	err     error
+	id           int32
+	ver          string
+	builder      func() (version.Protocol, error)
+	once         sync.Once
+	proto        version.Protocol
+	err          error
+	hashedChunks bool
 }
 
 func newLazy(id int32, ver string, builder func() (version.Protocol, error)) *lazyProtocol {
@@ -69,6 +71,16 @@ func (p *lazyProtocol) ConvertFromLatest(pk packet.Packet, conn version.Session)
 	proto, err := p.load()
 	if err != nil {
 		return nil
+	}
+	if p.hashedChunks {
+		switch pk.(type) {
+		case *packet.LevelChunk, *packet.SubChunk:
+			pk, err = chunkconv.Packet(pk, proto)
+			if err != nil {
+				slog.Error("chunk conversion failed", "protocol", p.id, "error", err)
+				return nil
+			}
+		}
 	}
 	return proto.ConvertFromLatest(pk, conn)
 }

@@ -10,6 +10,12 @@ adapters were written against, older protocols keep their own layout in `interna
 oracles: the LevelEvent particle numbering, `CameraPresetAimAssist.TargetMode` (int32 in
 gophertunnel, uint8 in Helix) and `PlayerVideoCapture`.
 
+`Config.ProtocolsWithRegistries` enables `chunkconv.Packet` before historical wire
+conversion when given a `mapping.BlockHashRegistry`. Helix sends hash palettes;
+changing StartGame alone does not translate the SubChunk payload. Callers using
+this configured catalogue must not translate chunk palettes a second time.
+The plain package constructors retain their explicit caller-managed chunk path.
+
 ## Scope
 
 - Keep the Helix protocol as the native server model.
