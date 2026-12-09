@@ -35,6 +35,7 @@ import (
 	"github.com/unnamed-things/helix-multiversion/protocols/v1_26_44"
 	"github.com/unnamed-things/helix-multiversion/protocols/v1_26_45"
 	"github.com/unnamed-things/helix-multiversion/protocols/v1_26_50"
+	"github.com/unnamed-things/helix-multiversion/protocols/v1_26_60"
 )
 
 // Protocols returns adapters that need no native registry configuration.
@@ -232,6 +233,7 @@ func ProtocolsWithBlockRegistry(native mapping.BlockRegistry) ([]version.Protoco
 		newLazy118(v1_18_0.ID, v1_18_0.Version, func() (version.Protocol, error) { return V1_18_0WithBlockRegistry(native) }),
 		newLazy116(v1_16_100.ID, v1_16_100.Version, func() (version.Protocol, error) { return V1_16_100WithBlockRegistry(native) }),
 		newLazy(v1_26_45.ID, v1_26_45.Version, func() (version.Protocol, error) { return v1_26_45.NewWithBlockRegistry(native) }),
+		newLazy(v1_26_60.ID, v1_26_60.Version, func() (version.Protocol, error) { return v1_26_60.NewWithBlockRegistry(native) }),
 		newLazy(v1_26_50.ID, v1_26_50.Version, func() (version.Protocol, error) { return v1_26_50.NewWithBlockRegistry(native) }),
 	}, nil
 }
@@ -271,6 +273,7 @@ func ProtocolsWithRegistries(native mapping.BlockRegistry, nativeItems []protoco
 		newLazy118(v1_18_0.ID, v1_18_0.Version, func() (version.Protocol, error) { return v1_18_0.NewWithRegistries(native, nativeItems) }),
 		newLazy116(v1_16_100.ID, v1_16_100.Version, func() (version.Protocol, error) { return v1_16_100.NewWithRegistries(native, nativeItems) }),
 		newLazy(v1_26_45.ID, v1_26_45.Version, func() (version.Protocol, error) { return v1_26_45.NewWithRegistries(native, nativeItems) }),
+		newLazy(v1_26_60.ID, v1_26_60.Version, func() (version.Protocol, error) { return v1_26_60.NewWithRegistries(native, nativeItems) }),
 		newLazy(v1_26_50.ID, v1_26_50.Version, func() (version.Protocol, error) { return v1_26_50.NewWithRegistries(native, nativeItems) }),
 	}, nil
 }

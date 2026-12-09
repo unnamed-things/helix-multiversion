@@ -1,4 +1,4 @@
-package v1_26_50
+package modern
 
 import (
 	"github.com/helix-bedrock/protocol"
@@ -15,7 +15,7 @@ const (
 	toNative
 )
 
-func (p Protocol) convertGameplayFromLatest(pk packet.Packet, conn version.Session) []packet.Packet {
+func (p Gameplay) FromLatest(pk packet.Packet, conn version.Session) []packet.Packet {
 	if p.runtime == nil {
 		return []packet.Packet{pk}
 	}
@@ -24,7 +24,7 @@ func (p Protocol) convertGameplayFromLatest(pk packet.Packet, conn version.Sessi
 		if err != nil {
 			return nil
 		}
-		return []packet.Packet{&packet.ItemRegistry{Items: items.RegistryEntries(registry.Items, ID)}}
+		return []packet.Packet{&packet.ItemRegistry{Items: items.RegistryEntries(registry.Items, p.runtime.target)}}
 	}
 	items := p.runtime.currentItemMapper()
 	if items == nil && conn != nil {
@@ -140,7 +140,7 @@ func (p Protocol) convertGameplayFromLatest(pk packet.Packet, conn version.Sessi
 	}
 }
 
-func (p Protocol) convertGameplayToLatest(pk packet.Packet, conn version.Session) []packet.Packet {
+func (p Gameplay) ToLatest(pk packet.Packet, conn version.Session) []packet.Packet {
 	if p.runtime == nil {
 		return []packet.Packet{pk}
 	}

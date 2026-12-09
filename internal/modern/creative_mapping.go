@@ -1,4 +1,4 @@
-package v1_26_50
+package modern
 
 import (
 	"fmt"
@@ -8,7 +8,7 @@ import (
 	"github.com/unnamed-things/helix-multiversion/mapping"
 )
 
-func (p Protocol) targetCreativeContent(current *packet.CreativeContent, items *mapping.ItemMapper) (*packet.CreativeContent, error) {
+func (p Gameplay) targetCreativeContent(current *packet.CreativeContent, items *mapping.ItemMapper) (*packet.CreativeContent, error) {
 	groups := make([]protocol.CreativeGroup, len(current.Groups))
 	for index, group := range current.Groups {
 		groups[index] = group
@@ -37,7 +37,7 @@ func (p Protocol) targetCreativeContent(current *packet.CreativeContent, items *
 	return &packet.CreativeContent{Groups: groups, Items: creativeItems}, nil
 }
 
-func (p Protocol) targetCreativeStack(stack protocol.ItemStack, items *mapping.ItemMapper) (protocol.ItemStack, bool) {
+func (p Gameplay) targetCreativeStack(stack protocol.ItemStack, items *mapping.ItemMapper) (protocol.ItemStack, bool) {
 	if stack.NetworkID == 0 {
 		return stack, true
 	}

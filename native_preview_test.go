@@ -16,7 +16,7 @@ func wireAdaptersPreview() []version.Protocol {
 func TestPreviewOnlyPacketExclusionAcrossHistoricalAdapters(t *testing.T) {
 	// The published .29 pin and the .30 candidate share these packet layouts.
 	// Keep both build paths covered until the new fork revision is published.
-	if protocol.CurrentProtocol != 2223 && protocol.CurrentProtocol != 2225 {
+	if protocol.CurrentProtocol != 2259 {
 		t.Fatal("wrong native protocol")
 	}
 	for _, adapter := range wireAdaptersPreview() {

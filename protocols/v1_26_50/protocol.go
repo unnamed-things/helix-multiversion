@@ -8,6 +8,7 @@ import (
 	"github.com/helix-bedrock/protocol/version"
 	v2193 "github.com/unnamed-things/helix-multiversion/data/v2193"
 	"github.com/unnamed-things/helix-multiversion/internal/legacy"
+	"github.com/unnamed-things/helix-multiversion/internal/modern"
 	"github.com/unnamed-things/helix-multiversion/internal/packetio"
 	"github.com/unnamed-things/helix-multiversion/mapping"
 	"strings"
@@ -18,14 +19,9 @@ const (
 	Version       = "1.26.50"
 )
 
-type Protocol struct{ runtime *runtimeData }
+type Protocol struct{ modern.Gameplay }
 
-type MappingReport struct {
-	NativeBlocks, TargetBlocks int
-	NativeItems, TargetItems   int
-	BlockFallbacks             []mapping.BlockFallback
-	ItemFallbacks              []mapping.ItemFallback
-}
+type MappingReport = modern.MappingReport
 
 func New() version.Protocol { return &Protocol{} }
 
@@ -34,39 +30,11 @@ func NewWithBlockRegistry(native mapping.BlockRegistry) (version.Protocol, error
 }
 
 func NewWithRegistries(native mapping.BlockRegistry, items []protocol.ItemEntry) (version.Protocol, error) {
-	runtime, err := newRuntimeData(native, items)
+	gameplay, err := modern.New(ID, native, items)
 	if err != nil {
 		return nil, err
 	}
-	return &Protocol{runtime: runtime}, nil
-}
-
-func (p Protocol) MapBlockRuntimeID(id uint32) (uint32, bool) {
-	if p.runtime == nil {
-		return 0, false
-	}
-	mapped, valid, _ := p.runtime.blocks.MapNative(id)
-	return mapped, valid
-}
-
-// UnmapBlockRuntimeID maps a runtime ID written by MapBlockRuntimeID back to
-// the exact current native runtime ID.
-func (p Protocol) UnmapBlockRuntimeID(runtimeID uint32) (uint32, bool) {
-	if p.runtime == nil || p.runtime.blocks == nil {
-		return 0, false
-	}
-	return p.runtime.blocks.TargetToNative(runtimeID)
-}
-
-func (p Protocol) MappingReport() MappingReport {
-	if p.runtime == nil {
-		return MappingReport{}
-	}
-	r := MappingReport{NativeBlocks: p.runtime.blocks.NativeCount(), TargetBlocks: p.runtime.blocks.TargetCount(), BlockFallbacks: p.runtime.blocks.Fallbacks()}
-	if items := p.runtime.currentItemMapper(); items != nil {
-		r.NativeItems, r.TargetItems, r.ItemFallbacks = items.NativeCount(), items.TargetCount(), items.Fallbacks()
-	}
-	return r
+	return &Protocol{Gameplay: gameplay}, nil
 }
 
 func (Protocol) MapBiomeRuntimeID(id uint32) (uint32, bool) { return mapping.Pre12670Biome(id) }
@@ -76,7 +44,7 @@ func (Protocol) Ver() string                                { return Version }
 func (Protocol) Packets(listener bool) packet.Pool {
 	pool := legacy.NewServerPool()
 	if listener {
-		pool = packet.NewClientPool()
+		pool = legacy.NewClientPool()
 	}
 	for id, constructor := range pool {
 		if id > packet.IDRecordStarted {
@@ -110,7 +78,7 @@ func (Protocol) NewWriter(w version.ByteWriter, shieldID int32) protocol.IO {
 }
 
 func (p Protocol) ConvertToLatest(pk packet.Packet, conn version.Session) []packet.Packet {
-	return p.convertGameplayToLatest(UnwrapWirePacket(pk), conn)
+	return p.ToLatest(UnwrapWirePacket(pk), conn)
 }
 func (p Protocol) ConvertFromLatest(pk packet.Packet, conn version.Session) []packet.Packet {
 	if pk.ID() > packet.IDRecordStarted {
@@ -120,7 +88,7 @@ func (p Protocol) ConvertFromLatest(pk packet.Packet, conn version.Session) []pa
 		copy := *start
 		copy.GameVersion, copy.BaseGameVersion = Version, Version
 		copy.UseBlockNetworkIDHashes = false
-		if p.runtime != nil {
+		if p.Configured() {
 			definitions, err := v2193.BlockDefinitions()
 			if err != nil {
 				return nil
@@ -134,7 +102,7 @@ func (p Protocol) ConvertFromLatest(pk packet.Packet, conn version.Session) []pa
 		}
 		pk = &copy
 	}
-	mapped := p.convertGameplayFromLatest(pk, conn)
+	mapped := p.FromLatest(pk, conn)
 	for i := range mapped {
 		mapped[i] = WrapWirePacket(mapped[i])
 	}
@@ -190,7 +158,7 @@ func WrapWirePacket(pk packet.Packet) packet.Packet {
 		}
 	}
 	if marshal == nil {
-		return pk
+		return legacy.Wrap2225(pk)
 	}
 	return &wirePacket{pk, marshal}
 }
@@ -198,5 +166,5 @@ func UnwrapWirePacket(pk packet.Packet) packet.Packet {
 	if p, ok := pk.(*wirePacket); ok {
 		return p.inner
 	}
-	return pk
+	return legacy.Unwrap2225(pk)
 }

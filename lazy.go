@@ -3,22 +3,25 @@ package multiversion
 import (
 	"fmt"
 	"log/slog"
+	"slices"
 	"sync"
 
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/packet"
 	"github.com/helix-bedrock/protocol/version"
 	"github.com/unnamed-things/helix-multiversion/chunkconv"
+	"github.com/unnamed-things/helix-multiversion/internal/legacy"
 )
 
 type lazyProtocol struct {
-	id           int32
-	ver          string
-	builder      func() (version.Protocol, error)
-	once         sync.Once
-	proto        version.Protocol
-	err          error
-	hashedChunks bool
+	id            int32
+	ver           string
+	builder       func() (version.Protocol, error)
+	once          sync.Once
+	proto         version.Protocol
+	err           error
+	hashedChunks  bool
+	extraSections map[int32]int
 }
 
 func newLazy(id int32, ver string, builder func() (version.Protocol, error)) *lazyProtocol {
@@ -72,12 +75,40 @@ func (p *lazyProtocol) ConvertFromLatest(pk packet.Packet, conn version.Session)
 	if err != nil {
 		return nil
 	}
+	switch current := pk.(type) {
+	case *packet.ClientBoundAttributeLayerSync:
+		pk = legacy.Attributes(current)
+	case *packet.StartGame:
+		copied := *current
+		copied.GameRules = legacy.GameRules(current.GameRules)
+		pk = &copied
+	case *packet.GameRulesChanged:
+		copied := *current
+		copied.GameRules = legacy.GameRules(current.GameRules)
+		pk = &copied
+	case *packet.AvailableActorIdentifiers:
+		filtered, err := legacy.ActorIdentifiers(current)
+		if err != nil {
+			slog.Error("actor identifiers", "error", err)
+			return nil
+		}
+		pk = filtered
+	case *packet.ClientBoundDataStore:
+		pk = legacy.FromNativeDataStore(current)
+	case *packet.BiomeDefinitionList:
+		copy := *current
+		copy.BiomeDefinitions = slices.DeleteFunc(slices.Clone(current.BiomeDefinitions), func(b protocol.BiomeDefinition) bool { return b.BiomeID == 196 })
+		pk = &copy
+	}
 	if actor, ok := pk.(*packet.AddActor); ok {
 		var replacement string
 		switch actor.EntityType {
 		case "minecraft:frostbite":
 			replacement = "minecraft:zombie"
 		case "minecraft:ice_ball":
+			if p.id >= 2225 {
+				break
+			}
 			replacement = "minecraft:snowball"
 		}
 		if replacement != "" {
@@ -89,7 +120,7 @@ func (p *lazyProtocol) ConvertFromLatest(pk packet.Packet, conn version.Session)
 	if p.hashedChunks {
 		switch pk.(type) {
 		case *packet.LevelChunk, *packet.SubChunk:
-			pk, err = chunkconv.Packet(pk, proto)
+			pk, err = chunkconv.PacketWithDimensions(pk, proto, p.extraSections)
 			if err != nil {
 				slog.Error("chunk conversion failed", "protocol", p.id, "error", err)
 				return nil
@@ -104,7 +135,27 @@ func (p *lazyProtocol) ConvertToLatest(pk packet.Packet, conn version.Session) [
 	if err != nil {
 		return nil
 	}
-	return proto.ConvertToLatest(pk, conn)
+	out := proto.ConvertToLatest(pk, conn)
+	for i, decoded := range out {
+		if action, ok := decoded.(*packet.PlayerAction); ok && action.ActionType == protocol.PlayerActionSwapOffhand {
+			return nil
+		}
+		if input, ok := decoded.(*packet.PlayerAuthInput); ok && input.InputData.Load(packet.InputFlagSwapOffhand) {
+			copy := *input
+			flags := protocol.NewInputFlags(input.InputData.Len())
+			for flag := 0; flag < input.InputData.Len(); flag++ {
+				if flag != packet.InputFlagSwapOffhand && input.InputData.Load(flag) {
+					flags.Set(flag)
+				}
+			}
+			copy.InputData = flags
+			out[i] = &copy
+		}
+		if update, ok := decoded.(*legacy.ServerBoundDataStore); ok {
+			out[i] = legacy.ToNativeDataStore(update)
+		}
+	}
+	return out
 }
 
 func (p *lazyProtocol) MapBlockRuntimeID(runtimeID uint32) (uint32, bool) {

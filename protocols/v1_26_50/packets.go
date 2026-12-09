@@ -94,7 +94,11 @@ func marshalStartGame(io protocol.IO, raw packet.Packet, reading bool) {
 	io.Bool(&pk.ClientSideGeneration)
 	io.Bool(&pk.UseBlockNetworkIDHashes)
 	io.Bool(&pk.ServerAuthoritativeSound)
-	protocol.OptionalMarshaler(io, &pk.ServerJoinInformation)
+	protocol.OptionalFunc(io, &pk.ServerJoinInformation, func(x *protocol.ServerJoinInformation) {
+		protocol.OptionalMarshaler(io, &x.GatheringJoinInfo)
+		protocol.OptionalMarshaler(io, &x.StoreEntryPointInfo)
+		protocol.OptionalMarshaler(io, &x.PresenceInfo)
+	})
 	io.String(&pk.ServerID)
 	io.String(&pk.ScenarioID)
 	io.String(&pk.WorldID)

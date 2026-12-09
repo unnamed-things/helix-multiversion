@@ -1,4 +1,4 @@
-package v1_26_50
+package modern
 
 import (
 	"fmt"
@@ -6,10 +6,12 @@ import (
 
 	"github.com/helix-bedrock/protocol"
 	v2193 "github.com/unnamed-things/helix-multiversion/data/v2193"
+	v2225 "github.com/unnamed-things/helix-multiversion/data/v2225"
 	"github.com/unnamed-things/helix-multiversion/mapping"
 )
 
 type runtimeData struct {
+	target      int32
 	blocks      *mapping.BlockMapper
 	targetItems map[string]mapping.TargetItem
 	creative    v2193.CreativeData
@@ -18,10 +20,14 @@ type runtimeData struct {
 	items   *mapping.ItemMapper
 }
 
-func newRuntimeData(native mapping.BlockRegistry, nativeItems []protocol.ItemEntry) (*runtimeData, error) {
-	historicalStates, err := v2193.BlockStates()
+func New(target int32, native mapping.BlockRegistry, nativeItems []protocol.ItemEntry) (Gameplay, error) {
+	statesFor, itemsFor, creativeFor := v2193.BlockStates, v2193.Items, v2193.Creative
+	if target == 2225 {
+		statesFor, itemsFor, creativeFor = v2225.BlockStates, v2225.Items, v2225.Creative
+	}
+	historicalStates, err := statesFor()
 	if err != nil {
-		return nil, err
+		return Gameplay{}, err
 	}
 	states := make([]mapping.BlockState, len(historicalStates))
 	for index, state := range historicalStates {
@@ -29,12 +35,12 @@ func newRuntimeData(native mapping.BlockRegistry, nativeItems []protocol.ItemEnt
 	}
 	blocks, err := mapping.NewBlockMapper(native, states)
 	if err != nil {
-		return nil, fmt.Errorf("build block mapping: %w", err)
+		return Gameplay{}, fmt.Errorf("build block mapping: %w", err)
 	}
 
-	historicalItems, err := v2193.Items()
+	historicalItems, err := itemsFor()
 	if err != nil {
-		return nil, err
+		return Gameplay{}, err
 	}
 	targetItems := make(map[string]mapping.TargetItem, len(historicalItems))
 	for name, item := range historicalItems {
@@ -45,17 +51,17 @@ func newRuntimeData(native mapping.BlockRegistry, nativeItems []protocol.ItemEnt
 			Data:           item.Data,
 		}
 	}
-	creative, err := v2193.Creative()
+	creative, err := creativeFor()
 	if err != nil {
-		return nil, err
+		return Gameplay{}, err
 	}
-	runtime := &runtimeData{blocks: blocks, targetItems: targetItems, creative: creative}
+	runtime := &runtimeData{target: target, blocks: blocks, targetItems: targetItems, creative: creative}
 	if len(nativeItems) != 0 {
 		if _, err := runtime.itemMapper(nativeItems); err != nil {
-			return nil, fmt.Errorf("build item mapping: %w", err)
+			return Gameplay{}, fmt.Errorf("build item mapping: %w", err)
 		}
 	}
-	return runtime, nil
+	return Gameplay{runtime}, nil
 }
 
 func (data *runtimeData) itemMapper(native []protocol.ItemEntry) (*mapping.ItemMapper, error) {
@@ -71,7 +77,13 @@ func (data *runtimeData) itemMapper(native []protocol.ItemEntry) (*mapping.ItemM
 	if len(native) == 0 {
 		return nil, fmt.Errorf("native item registry is empty")
 	}
-	created, err := mapping.NewItemMapper(native, data.targetItems)
+	var created *mapping.ItemMapper
+	var err error
+	if data.target == 2225 {
+		created, err = mapping.NewItemMapperAllowingTargetOnly(native, data.targetItems, nil)
+	} else {
+		created, err = mapping.NewItemMapper(native, data.targetItems)
+	}
 	if err != nil {
 		return nil, err
 	}

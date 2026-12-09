@@ -206,7 +206,7 @@ func buildNativeTable(native BlockRegistry) (*nativeTable, error) {
 		}
 		table.states[index] = BlockState{Name: name, Properties: properties}
 		table.keys[index], table.aliasKeys[index] = key, aliasKey
-		stripped := stripNativeCompatibilityProperties(properties)
+		stripped := stripNativeCompatibilityProperties(name, properties)
 		table.compatibleKeys[index], table.stripped[index] = key, len(stripped) != len(properties)
 		if table.stripped[index] {
 			if table.compatibleKeys[index], err = StateKey(name, stripped); err != nil {
@@ -316,7 +316,7 @@ func newBlockMapper(native BlockRegistry, historical []BlockState, sortTarget bo
 			// server registry. Older targets omit these properties entirely, so
 			// resolve them to the neutral native state while preserving every
 			// property the target did carry.
-			for _, properties := range nativeCompatibilityVariants(state.Properties) {
+			for _, properties := range nativeCompatibilityVariants(state.Name, state.Properties) {
 				compatibleKey, err := StateKey(state.Name, properties)
 				if err != nil {
 					return nil, fmt.Errorf("compatible target runtime ID %d: %w", targetRuntimeID, err)
@@ -341,7 +341,7 @@ func newBlockMapper(native BlockRegistry, historical []BlockState, sortTarget bo
 				nativeRuntimeID, ok = nativeAliases[upgradedKey]
 			}
 			if !ok {
-				for _, properties := range nativeCompatibilityVariants(upgraded.Properties) {
+				for _, properties := range nativeCompatibilityVariants(upgraded.Name, upgraded.Properties) {
 					compatibleKey, err := StateKey(upgraded.Name, properties)
 					if err != nil {
 						return nil, fmt.Errorf("compatible upgraded target runtime ID %d: %w", targetRuntimeID, err)
@@ -352,6 +352,10 @@ func newBlockMapper(native BlockRegistry, historical []BlockState, sortTarget bo
 				}
 			}
 			if !ok {
+				if state.Name == "minecraft:disc_press" {
+					targetToNative[targetRuntimeID] = ^uint32(0)
+					continue
+				}
 				if len(unresolved) < 32 {
 					unresolved = append(unresolved, fmt.Sprintf("%s%v (RID %d) -> %s%v", state.Name, state.Properties, targetRuntimeID, upgraded.Name, upgraded.Properties))
 				}
@@ -392,6 +396,9 @@ func newBlockMapper(native BlockRegistry, historical []BlockState, sortTarget bo
 		}
 	}
 	for targetRuntimeID, nativeRuntimeID := range targetToNative {
+		if nativeRuntimeID == ^uint32(0) {
+			continue
+		}
 		if !nativeExact[nativeRuntimeID] {
 			nativeToTarget[nativeRuntimeID], nativeExact[nativeRuntimeID] = uint32(targetRuntimeID), true
 		}
@@ -533,6 +540,9 @@ func (m *BlockMapper) TargetToNative(runtimeID uint32) (uint32, bool) {
 		return 0, false
 	}
 	native := m.targetToNative[runtimeID]
+	if native == ^uint32(0) {
+		return 0, false
+	}
 	if m.nativeHashes != nil {
 		return m.nativeHashes[native], true
 	}
@@ -643,8 +653,15 @@ var nativeCompatibilityDefaults = map[string]any{
 	"minecraft:connection_west":  false,
 }
 
-func nativeCompatibilityVariants(properties map[string]any) []map[string]any {
+func nativeCompatibilityVariants(name string, properties map[string]any) []map[string]any {
 	variants := make([]map[string]any, 0, 2)
+	if key := visualProperty(name); key != "" {
+		if _, exists := properties[key]; !exists {
+			neutral := cloneProperties(properties)
+			neutral[key] = uint8(0)
+			variants = append(variants, neutral)
+		}
+	}
 	if _, exists := properties["minecraft:corner"]; !exists {
 		withCorner := cloneProperties(properties)
 		if withCorner == nil {
@@ -695,8 +712,9 @@ func nativeCompatibilityVariants(properties map[string]any) []map[string]any {
 	return variants
 }
 
-func stripNativeCompatibilityProperties(properties map[string]any) map[string]any {
+func stripNativeCompatibilityProperties(name string, properties map[string]any) map[string]any {
 	stripped := cloneProperties(properties)
+	delete(stripped, visualProperty(name))
 	for name := range nativeCompatibilityDefaults {
 		delete(stripped, name)
 	}
@@ -712,4 +730,14 @@ func fnv1String(value string) uint64 {
 	hash := fnv.New64()
 	_, _ = hash.Write([]byte(value))
 	return hash.Sum64()
+}
+
+func visualProperty(name string) string {
+	switch name {
+	case "minecraft:scaffolding":
+		return "bottom"
+	case "minecraft:powered_repeater", "minecraft:unpowered_repeater":
+		return "locked"
+	}
+	return ""
 }

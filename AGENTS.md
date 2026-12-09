@@ -40,7 +40,7 @@ The plain package constructors retain their explicit caller-managed chunk path.
 
 The current compatibility family is:
 
-- Stable Minecraft 1.26.60 / protocol 2225 is the current native model. See
+- Stable Minecraft 1.26.70 / protocol 2259 is native. The historical 1.26.60 / protocol 2225 adapter lives in protocols/v1_26_60. See
   `versions/1.26.60-native.md` and `data/v2225/manifest.json` for exact source locks.
   Native block IDs use Dragonfly's hash bridge; historical adapters map directly
   to their own numeric registries. Real-client checks remain a separate gate.

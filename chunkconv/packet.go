@@ -38,6 +38,10 @@ func sections(dimension int32) (int, error) {
 // without a mapper, is returned unchanged. The input is never modified. Cached
 // chunks carry blob hashes instead of palettes and are refused.
 func Packet(pk packet.Packet, proto any) (packet.Packet, error) {
+	return PacketWithDimensions(pk, proto, nil)
+}
+
+func PacketWithDimensions(pk packet.Packet, proto any, extraSections map[int32]int) (packet.Packet, error) {
 	mapper, ok := proto.(BlockMapper)
 	if !ok {
 		return pk, nil
@@ -53,6 +57,9 @@ func Packet(pk packet.Packet, proto any) (packet.Packet, error) {
 			return nil, fmt.Errorf("unexpected cached LevelChunk")
 		}
 		n, err := sections(source.Dimension)
+		if custom, ok := extraSections[source.Dimension]; ok && err != nil {
+			n, err = custom, nil
+		}
 		if err != nil {
 			return nil, err
 		}

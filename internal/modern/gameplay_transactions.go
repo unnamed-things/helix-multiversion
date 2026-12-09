@@ -1,4 +1,4 @@
-package v1_26_50
+package modern
 
 import (
 	"maps"

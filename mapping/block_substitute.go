@@ -5,6 +5,7 @@ package mapping
 // of air. Candidates are tried in order because older registries use legacy
 // identifiers for some of them.
 var substituteBlocks = map[string][]string{
+	"minecraft:brittle_ice":             {"minecraft:ice"},
 	"minecraft:cinnabar":                {"minecraft:red_terracotta"},
 	"minecraft:leaf_litter":             {"minecraft:pink_petals"},
 	"minecraft:orange_poplar_leaves":    {"minecraft:oak_leaves"},

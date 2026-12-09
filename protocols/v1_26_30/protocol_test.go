@@ -312,7 +312,7 @@ func TestHistoricalGophertunnelZeroValuePools(t *testing.T) {
 		pool     packet.Pool
 	}{
 		{name: "server", pool: legacy.NewServerPool()},
-		{name: "client", listener: true, pool: packet.NewClientPool()},
+		{name: "client", listener: true, pool: legacy.NewClientPool()},
 	} {
 		t.Run(direction.name, func(t *testing.T) {
 			ids := make([]int, 0, len(direction.pool))

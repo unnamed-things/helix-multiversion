@@ -60,10 +60,10 @@ func wireFixtures() []packetFixture {
 			}}}
 		}},
 		{name: "client_bound_data_store", new: func() packet.Packet {
-			return &packet.ClientBoundDataStore{Updates: []protocol.DataStoreChangeEntry{{
-				ChangeType: protocol.DataStoreChangeTypeChange,
-				Change: protocol.DataStoreChange{DataStoreName: "store", Property: "property", UpdateCount: 1, NewValue: protocol.DataStorePropertyValue{
-					Type: protocol.DataStorePropertyTypeMap, MapValue: []protocol.DataStoreMapEntry{{Key: "key", Value: protocol.DataStorePropertyValue{Type: protocol.DataStorePropertyTypeString, StringValue: "value"}}},
+			return &legacy.ClientBoundDataStore{Updates: []legacy.DataStoreChangeEntry{{
+				ChangeType: legacy.DataStoreChangeTypeChange,
+				Change: legacy.DataStoreChange{DataStoreName: "store", Property: "property", UpdateCount: 1, NewValue: legacy.DataStorePropertyValue{
+					Type: legacy.DataStorePropertyTypeMap, MapValue: []legacy.DataStoreMapEntry{{Key: "key", Value: legacy.DataStorePropertyValue{Type: legacy.DataStorePropertyTypeString, StringValue: "value"}}},
 				}},
 			}}}
 		}},
@@ -188,7 +188,7 @@ func wireFixtures() []packetFixture {
 			}
 		}},
 		{name: "full/client_bound_data_store_update", new: func() packet.Packet {
-			return &packet.ClientBoundDataStore{Updates: []protocol.DataStoreChangeEntry{{ChangeType: protocol.DataStoreChangeTypeUpdate, Update: protocol.DataStoreUpdate{DataStoreName: "store", Property: "value", Path: "path", ControlType: protocol.DataStoreControlDouble, DoubleValue: 1.5, PropertyUpdateCount: 2, PathUpdateCount: 3}}}}
+			return &legacy.ClientBoundDataStore{Updates: []legacy.DataStoreChangeEntry{{ChangeType: legacy.DataStoreChangeTypeUpdate, Update: legacy.DataStoreUpdate{DataStoreName: "store", Property: "value", Path: "path", ControlType: legacy.DataStoreControlDouble, DoubleValue: 1.5, PropertyUpdateCount: 2, PathUpdateCount: 3}}}}
 		}},
 		{name: "full/crafting_data", new: func() packet.Packet {
 			return &packet.CraftingData{ShapelessRecipes: []protocol.ShapelessRecipe{{
@@ -278,7 +278,7 @@ func wireFixtures() []packetFixture {
 			return &packet.ServerBoundDiagnostics{AverageFramesPerSecond: 60, AverageRenderTime: 1.5, EntityDiagnostics: []protocol.EntityDiagnosticTimingInfo{{DisplayName: "pig", Entity: "minecraft:pig", DurationNanos: 1}}}
 		}},
 		{name: "full/server_bound_data_store", listener: true, new: func() packet.Packet {
-			return &packet.ServerBoundDataStore{Update: protocol.DataStoreUpdate{DataStoreName: "store", Property: "flag", Path: "path", ControlType: protocol.DataStoreControlBoolean, BoolValue: true, PropertyUpdateCount: 1, PathUpdateCount: 2}}
+			return &legacy.ServerBoundDataStore{Update: legacy.DataStoreUpdate{DataStoreName: "store", Property: "flag", Path: "path", ControlType: legacy.DataStoreControlBoolean, BoolValue: true, PropertyUpdateCount: 1, PathUpdateCount: 2}}
 		}},
 		{name: "full/set_score_modify", new: func() packet.Packet {
 			return &packet.SetScore{Entries: []protocol.ScoreboardEntry{{EntryID: 1, ObjectiveName: "obj", Score: 2, IdentityType: protocol.ScoreboardIdentityFakePlayer, DisplayName: "line"}}}
@@ -422,7 +422,7 @@ func TestHistoricalGophertunnelZeroValuePools(t *testing.T) {
 		pool     packet.Pool
 	}{
 		{name: "server", pool: legacy.NewServerPool()},
-		{name: "client", listener: true, pool: packet.NewClientPool()},
+		{name: "client", listener: true, pool: legacy.NewClientPool()},
 	} {
 		t.Run(direction.name, func(t *testing.T) {
 			ids := make([]int, 0, len(direction.pool))
@@ -530,16 +530,16 @@ func TestUnsupportedFieldsAreFilteredWithoutMutation(t *testing.T) {
 		t.Fatal("primitive shape conversion mutated its input")
 	}
 
-	store := &packet.ClientBoundDataStore{Updates: []protocol.DataStoreChangeEntry{
-		{ChangeType: protocol.DataStoreChangeTypeChange, Change: protocol.DataStoreChange{NewValue: protocol.DataStorePropertyValue{Type: protocol.DataStorePropertyTypeString, StringValue: "supported"}}},
-		{ChangeType: protocol.DataStoreChangeTypeChange, Change: protocol.DataStoreChange{NewValue: protocol.DataStorePropertyValue{Type: protocol.DataStorePropertyTypeList, ListValue: []protocol.DataStorePropertyValue{{Type: protocol.DataStorePropertyTypeBool, BoolValue: true}}}}},
+	store := &legacy.ClientBoundDataStore{Updates: []legacy.DataStoreChangeEntry{
+		{ChangeType: legacy.DataStoreChangeTypeChange, Change: legacy.DataStoreChange{NewValue: legacy.DataStorePropertyValue{Type: legacy.DataStorePropertyTypeString, StringValue: "supported"}}},
+		{ChangeType: legacy.DataStoreChangeTypeChange, Change: legacy.DataStoreChange{NewValue: legacy.DataStorePropertyValue{Type: legacy.DataStorePropertyTypeList, ListValue: []legacy.DataStorePropertyValue{{Type: legacy.DataStorePropertyTypeBool, BoolValue: true}}}}},
 	}}
 	convertedStore := (Protocol{}).ConvertFromLatest(store, nil)
 	if len(convertedStore) != 1 {
 		t.Fatalf("data store conversion count: got %d, want 1", len(convertedStore))
 	}
 	translated := convertedStore[0].(*translatedPacket)
-	filteredStore := translated.inner.(*packet.ClientBoundDataStore)
+	filteredStore := translated.inner.(*legacy.ClientBoundDataStore)
 	if len(filteredStore.Updates) != 1 || filteredStore.Updates[0].Change.NewValue.StringValue != "supported" {
 		t.Fatalf("filtered data store updates: %+v", filteredStore.Updates)
 	}

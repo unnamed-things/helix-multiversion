@@ -4,6 +4,7 @@ import (
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/packet"
 	"github.com/helix-bedrock/protocol/version"
+	"github.com/unnamed-things/helix-multiversion/internal/legacy"
 	"github.com/unnamed-things/helix-multiversion/protocols/v1_26_45"
 )
 
@@ -106,11 +107,11 @@ func downgradePacket(pk packet.Packet, conn version.Session) []packet.Packet {
 			cloned.Shapes = append(cloned.Shapes, shape)
 		}
 		pk = &cloned
-	case *packet.ClientBoundDataStore:
+	case *legacy.ClientBoundDataStore:
 		cloned := *current
-		cloned.Updates = make([]protocol.DataStoreChangeEntry, 0, len(current.Updates))
+		cloned.Updates = make([]legacy.DataStoreChangeEntry, 0, len(current.Updates))
 		for _, entry := range current.Updates {
-			if entry.ChangeType == protocol.DataStoreChangeTypeChange && !isLegacyDataStoreValue(entry.Change.NewValue) {
+			if entry.ChangeType == legacy.DataStoreChangeTypeChange && !isLegacyDataStoreValue(entry.Change.NewValue) {
 				continue
 			}
 			cloned.Updates = append(cloned.Updates, entry)
@@ -141,11 +142,11 @@ func isLegacyShapeData(value protocol.ShapeData) bool {
 	}
 }
 
-func isLegacyDataStoreValue(value protocol.DataStorePropertyValue) bool {
+func isLegacyDataStoreValue(value legacy.DataStorePropertyValue) bool {
 	switch value.Type {
-	case protocol.DataStorePropertyTypeNone, protocol.DataStorePropertyTypeBool, protocol.DataStorePropertyTypeInt64, protocol.DataStorePropertyTypeString:
+	case legacy.DataStorePropertyTypeNone, legacy.DataStorePropertyTypeBool, legacy.DataStorePropertyTypeInt64, legacy.DataStorePropertyTypeString:
 		return true
-	case protocol.DataStorePropertyTypeMap:
+	case legacy.DataStorePropertyTypeMap:
 		for _, entry := range value.MapValue {
 			if !isLegacyDataStoreValue(entry.Value) {
 				return false

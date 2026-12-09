@@ -2,6 +2,7 @@ package multiversion
 
 import (
 	"fmt"
+	"maps"
 
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/version"
@@ -13,11 +14,17 @@ import (
 type Config struct {
 	// MinimumProtocol is an inclusive protocol ID floor. Zero enables the full
 	// supported catalogue. A floor never adds support for an unlisted protocol.
-	MinimumProtocol int32
+	MinimumProtocol        int32
+	ExtraDimensionSections map[int32]int
 }
 
 // Validate rejects a floor that cannot be enforced by the native listener.
 func (c Config) Validate() error {
+	for dim, sections := range c.ExtraDimensionSections {
+		if dim >= 0 && dim <= 2 || sections < 1 || sections > 64 {
+			return fmt.Errorf("invalid extra dimension %d with %d sections", dim, sections)
+		}
+	}
 	if c.MinimumProtocol < 0 || c.MinimumProtocol > protocol.CurrentProtocol {
 		return fmt.Errorf("minimum protocol must be between 0 and %d, got %d", protocol.CurrentProtocol, c.MinimumProtocol)
 	}
@@ -38,9 +45,11 @@ func (c Config) ProtocolsWithRegistries(native mapping.BlockRegistry, items []pr
 		return nil, err
 	}
 	if _, hashed := native.(mapping.BlockHashRegistry); hashed {
+		sections := maps.Clone(c.ExtraDimensionSections)
 		for _, p := range protocols {
 			if lazy, ok := p.(*lazyProtocol); ok {
 				lazy.hashedChunks = true
+				lazy.extraSections = sections
 			}
 		}
 	}

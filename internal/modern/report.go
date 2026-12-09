@@ -1,4 +1,4 @@
-package v1_26_50
+package modern
 
 import (
 	"encoding/json"
@@ -21,7 +21,7 @@ type fallbackBlock struct {
 	TargetRuntimeID uint32             `json:"target_runtime_id"`
 }
 
-func (p Protocol) FallbackReportJSON(nativeDragonflyCommit, targetDragonflyCommit string) ([]byte, error) {
+func (p Gameplay) FallbackReportJSON(nativeDragonflyCommit, targetDragonflyCommit string) ([]byte, error) {
 	report := p.MappingReport()
 	blocks := make([]fallbackBlock, len(report.BlockFallbacks))
 	for index, fallback := range report.BlockFallbacks {

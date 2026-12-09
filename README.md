@@ -8,15 +8,16 @@
 
 ## Protocols
 
-The native wire model is stable **Minecraft 1.26.60 / protocol 2225**.
-Historical adapters map directly to it, including the outgoing 1.26.50 family.
+The native wire model is stable **Minecraft 1.26.70 / protocol 2259**.
+Historical adapters map directly to it, including the outgoing 1.26.60 family.
 [Stable source locks](versions/1.26.60-native.md) distinguish the final data from
 retained Preview acquisitions. Automated checks do not establish Mojang-client
 gameplay compatibility.
 
 | Protocol ID | Minecraft version | Adapter | Snapshot coverage | Wire tests |
 |------------:|-------------------|---------|:-------:|:------:|
-| 2225 | 1.26.60 | Native gophertunnel + Dragonfly hash bridge | ✅ | ✅ |
+| 2259 | 1.26.70 | Native Helix | — | upstream |
+| 2225 | 1.26.60 | v1_26_60 | ✅ | ✅ |
 | 2193 | 1.26.50–1.26.52 | `v1_26_50` | ✅ | ✅ |
 | 2169 | 1.26.45 | `v1_26_45` | ✅ | ✅ |
 | 2168 | 1.26.40-1.26.44 | `v1_26_44` | ✅ | ✅ |
@@ -69,7 +70,7 @@ conf.AcceptedProtocolsProvider = func(blocks world.BlockRegistry) ([]minecraft.P
 
 `Config.MinimumProtocol` is an inclusive protocol-ID floor: `748` permits the
 supported 1.21.40+ families, `0` (the default) keeps the full catalogue, and
-`2225` permits only native 1.26.60.30 Preview. This does not enable unlisted versions.
+`2259` permits only native 1.26.70. This does not enable unlisted versions.
 The registry-aware catalogue includes the direct 2193 adapter and its frozen data.
 Negative floors and floors newer than native are rejected. Pass the returned
 adapters to the public listener. Matching Dragonfly installs its native hash bridge;

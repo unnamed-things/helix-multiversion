@@ -158,7 +158,7 @@ func (p Protocol) FallbackReportJSON(nativeDragonflyCommit, targetDragonflyCommi
 func (Protocol) Packets(listener bool) packet.Pool {
 	base := legacy.NewServerPool()
 	if listener {
-		base = packet.NewClientPool()
+		base = legacy.NewClientPool()
 	}
 	pool := make(packet.Pool, len(base))
 	for id, constructor := range base {

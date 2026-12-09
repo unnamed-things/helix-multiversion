@@ -3,6 +3,7 @@ package v1_26_20
 import (
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/packet"
+	"github.com/unnamed-things/helix-multiversion/internal/legacy"
 	"github.com/unnamed-things/helix-multiversion/internal/packetio"
 )
 
@@ -118,8 +119,8 @@ func marshalServerBoundDataDrivenScreenClosed(io *wireIO, raw packet.Packet) {
 }
 
 func marshalClientBoundDataStore(io *wireIO, raw packet.Packet) {
-	pk := raw.(*packet.ClientBoundDataStore)
-	protocol.FuncIOSlice(io.directional(), &pk.Updates, func(raw protocol.IO, entry *protocol.DataStoreChangeEntry) {
+	pk := raw.(*legacy.ClientBoundDataStore)
+	protocol.FuncIOSlice(io.directional(), &pk.Updates, func(raw protocol.IO, entry *legacy.DataStoreChangeEntry) {
 		legacy := asWireIO(raw)
 		legacy.Varuint32(&entry.ChangeType)
 		switch entry.ChangeType {
@@ -138,18 +139,18 @@ func marshalClientBoundDataStore(io *wireIO, raw packet.Packet) {
 	})
 }
 
-func marshalDataStorePropertyValue975(io *wireIO, value *protocol.DataStorePropertyValue) {
+func marshalDataStorePropertyValue975(io *wireIO, value *legacy.DataStorePropertyValue) {
 	io.Int32(&value.Type)
 	switch value.Type {
-	case protocol.DataStorePropertyTypeNone:
-	case protocol.DataStorePropertyTypeBool:
+	case legacy.DataStorePropertyTypeNone:
+	case legacy.DataStorePropertyTypeBool:
 		io.Bool(&value.BoolValue)
-	case protocol.DataStorePropertyTypeInt64:
+	case legacy.DataStorePropertyTypeInt64:
 		io.Int64(&value.Int64Value)
-	case protocol.DataStorePropertyTypeString:
+	case legacy.DataStorePropertyTypeString:
 		io.String(&value.StringValue)
-	case protocol.DataStorePropertyTypeMap:
-		protocol.FuncIOSlice(io.directional(), &value.MapValue, func(raw protocol.IO, entry *protocol.DataStoreMapEntry) {
+	case legacy.DataStorePropertyTypeMap:
+		protocol.FuncIOSlice(io.directional(), &value.MapValue, func(raw protocol.IO, entry *legacy.DataStoreMapEntry) {
 			legacy := asWireIO(raw)
 			legacy.String(&entry.Key)
 			marshalDataStorePropertyValue975(legacy, &entry.Value)

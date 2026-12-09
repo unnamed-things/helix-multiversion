@@ -158,7 +158,7 @@ func (p Protocol) Packets(listener bool) packet.Pool {
 	for id, marshal := range packetMarshals {
 		var current packet.Pool
 		if listener {
-			current = packet.NewClientPool()
+			current = legacy.NewClientPool()
 		} else {
 			current = legacy.NewServerPool()
 		}
