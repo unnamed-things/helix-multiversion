@@ -4,6 +4,7 @@ package v1_16_100
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/unnamed-things/helix-multiversion/internal/legacy"
 	"github.com/unnamed-things/helix-multiversion/internal/packetconv"
 	"sort"
 
@@ -175,7 +176,7 @@ func (p Protocol) Packets(listener bool) packet.Pool {
 		if listener {
 			current = packet.NewClientPool()
 		} else {
-			current = packet.NewServerPool()
+			current = legacy.NewServerPool()
 		}
 		if constructor, ok := current[id]; ok {
 			targetID := targetPacketID(id)

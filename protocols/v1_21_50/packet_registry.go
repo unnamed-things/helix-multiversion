@@ -2,6 +2,7 @@ package v1_21_50
 
 import (
 	"github.com/helix-bedrock/protocol/packet"
+	"github.com/unnamed-things/helix-multiversion/internal/legacy"
 	"github.com/unnamed-things/helix-multiversion/internal/packetio"
 )
 
@@ -9,7 +10,7 @@ var packetMarshals = map[uint32]packetMarshal{
 	packet.IDEditorNetwork:                func(io *wireIO, pk packet.Packet) { packetio.EditorNetworkLegacy(io, pk.(*packet.EditorNetwork)) },
 	packet.IDAddPlayer:                    marshalAddPlayer,
 	packet.IDActorEvent:                   marshalActorEvent,
-	packet.IDAddVolumeEntity:              marshalAddVolumeEntity,
+	legacy.IDAddVolumeEntity:              marshalAddVolumeEntity,
 	packet.IDAgentAction:                  marshalAgentAction766,
 	packet.IDAnimate:                      marshalAnimate,
 	packet.IDAnvilDamage:                  marshalAnvilDamage,
@@ -67,7 +68,7 @@ var packetMarshals = map[uint32]packetMarshal{
 	packet.IDResourcePackClientResponse:   marshalResourcePackClientResponse,
 	packet.IDResourcePackStack:            marshalResourcePackStack,
 	packet.IDResourcePacksInfo:            marshalResourcePacksInfo,
-	packet.IDRemoveVolumeEntity:           marshalRemoveVolumeEntity766,
+	legacy.IDRemoveVolumeEntity:           marshalRemoveVolumeEntity766,
 	packet.IDServerBoundDiagnostics:       marshalServerBoundDiagnostics,
 	packet.IDSetScore:                     marshalSetScore,
 	packet.IDSetHud:                       marshalSetHud766,

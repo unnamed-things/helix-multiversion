@@ -4,6 +4,7 @@ import (
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/nbt"
 	"github.com/helix-bedrock/protocol/packet"
+	"github.com/unnamed-things/helix-multiversion/internal/legacy"
 )
 
 func marshalAgentAction671(io *wireIO, raw packet.Packet) {
@@ -38,7 +39,7 @@ func marshalJigsawStructureData671(io *wireIO, raw packet.Packet) {
 }
 
 func marshalRemoveVolumeEntity671(io *wireIO, raw packet.Packet) {
-	pk := raw.(*packet.RemoveVolumeEntity)
+	pk := raw.(*legacy.RemoveVolumeEntity)
 	runtimeID := uint64(pk.EntityRuntimeID)
 	io.Uint64(&runtimeID)
 	pk.EntityRuntimeID = uint32(runtimeID)

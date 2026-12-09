@@ -5,6 +5,7 @@ package v1_26_20
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/unnamed-things/helix-multiversion/internal/legacy"
 	"github.com/unnamed-things/helix-multiversion/internal/packetconv"
 	"github.com/unnamed-things/helix-multiversion/protocols/v1_26_45"
 	"sort"
@@ -153,7 +154,7 @@ func (p Protocol) FallbackReportJSON(nativeDragonflyCommit, targetDragonflyCommi
 }
 
 func (Protocol) Packets(listener bool) packet.Pool {
-	base := packet.NewServerPool()
+	base := legacy.NewServerPool()
 	if listener {
 		base = packet.NewClientPool()
 	}

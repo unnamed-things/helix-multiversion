@@ -4,10 +4,11 @@ import (
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/nbt"
 	"github.com/helix-bedrock/protocol/packet"
+	"github.com/unnamed-things/helix-multiversion/internal/legacy"
 )
 
 func marshalAddVolumeEntity(io *wireIO, raw packet.Packet) {
-	pk := raw.(*packet.AddVolumeEntity)
+	pk := raw.(*legacy.AddVolumeEntity)
 	io.Varuint32(&pk.EntityRuntimeID)
 	io.NBT(&pk.EntityMetadata, nbt.NetworkLittleEndian)
 	io.String(&pk.EncodingIdentifier)

@@ -6,6 +6,7 @@ import (
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/packet"
 	"github.com/helix-bedrock/protocol/version"
+	"github.com/unnamed-things/helix-multiversion/internal/legacy"
 	"github.com/unnamed-things/helix-multiversion/internal/packetconv"
 	"github.com/unnamed-things/helix-multiversion/mapping"
 	"github.com/unnamed-things/helix-multiversion/protocols/v1_26_50"
@@ -83,7 +84,7 @@ func (p Protocol) MappingReport() MappingReport {
 }
 
 func (Protocol) Packets(listener bool) packet.Pool {
-	base := packet.NewServerPool()
+	base := legacy.NewServerPool()
 	if listener {
 		base = packet.NewClientPool()
 	}

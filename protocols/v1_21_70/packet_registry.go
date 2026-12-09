@@ -2,6 +2,7 @@ package v1_21_70
 
 import (
 	"github.com/helix-bedrock/protocol/packet"
+	"github.com/unnamed-things/helix-multiversion/internal/legacy"
 	"github.com/unnamed-things/helix-multiversion/internal/packetio"
 )
 
@@ -12,7 +13,7 @@ var packetMarshals = map[uint32]packetMarshal{
 	packet.IDCameraAimAssist:              marshalCameraAimAssist,
 	packet.IDAddPlayer:                    marshalAddPlayer,
 	packet.IDActorEvent:                   marshalActorEvent,
-	packet.IDAddVolumeEntity:              marshalAddVolumeEntity,
+	legacy.IDAddVolumeEntity:              marshalAddVolumeEntity,
 	packet.IDAnimate:                      marshalAnimate,
 	packet.IDAnvilDamage:                  marshalAnvilDamage,
 	packet.IDAvailableCommands:            marshalAvailableCommands,

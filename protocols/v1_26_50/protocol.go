@@ -7,6 +7,7 @@ import (
 	"github.com/helix-bedrock/protocol/packet"
 	"github.com/helix-bedrock/protocol/version"
 	v2193 "github.com/unnamed-things/helix-multiversion/data/v2193"
+	"github.com/unnamed-things/helix-multiversion/internal/legacy"
 	"github.com/unnamed-things/helix-multiversion/internal/packetio"
 	"github.com/unnamed-things/helix-multiversion/mapping"
 	"strings"
@@ -73,7 +74,7 @@ func (Protocol) ID() int32                                  { return ID }
 func (Protocol) Ver() string                                { return Version }
 
 func (Protocol) Packets(listener bool) packet.Pool {
-	pool := packet.NewServerPool()
+	pool := legacy.NewServerPool()
 	if listener {
 		pool = packet.NewClientPool()
 	}

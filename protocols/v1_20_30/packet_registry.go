@@ -2,6 +2,7 @@ package v1_20_30
 
 import (
 	"github.com/helix-bedrock/protocol/packet"
+	"github.com/unnamed-things/helix-multiversion/internal/legacy"
 	"github.com/unnamed-things/helix-multiversion/internal/packetio"
 )
 
@@ -19,7 +20,7 @@ var packetMarshals = map[uint32]packetMarshal{
 	packet.IDUpdateAttributes:             marshalUpdateAttributes618,
 	packet.IDAddPlayer:                    marshalAddPlayer,
 	packet.IDActorEvent:                   marshalActorEvent,
-	packet.IDAddVolumeEntity:              marshalAddVolumeEntity,
+	legacy.IDAddVolumeEntity:              marshalAddVolumeEntity,
 	packet.IDAgentAction:                  marshalAgentAction618,
 	packet.IDAnimate:                      marshalAnimate,
 	packet.IDAnvilDamage:                  marshalAnvilDamage,
@@ -77,7 +78,7 @@ var packetMarshals = map[uint32]packetMarshal{
 	packet.IDResourcePackClientResponse:   marshalResourcePackClientResponse,
 	packet.IDResourcePackStack:            marshalResourcePackStack,
 	packet.IDResourcePacksInfo:            marshalResourcePacksInfo,
-	packet.IDRemoveVolumeEntity:           marshalRemoveVolumeEntity618,
+	legacy.IDRemoveVolumeEntity:           marshalRemoveVolumeEntity618,
 	packet.IDServerBoundDiagnostics:       marshalServerBoundDiagnostics,
 	packet.IDSetScore:                     marshalSetScore,
 	packet.IDSetHud:                       marshalSetHud618,

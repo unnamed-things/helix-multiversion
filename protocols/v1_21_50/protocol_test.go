@@ -3,6 +3,7 @@ package v1_21_50
 import (
 	"bytes"
 	"encoding/hex"
+	"github.com/unnamed-things/helix-multiversion/internal/legacy"
 	"image/color"
 	"os"
 	"os/exec"
@@ -426,7 +427,7 @@ func TestHistoricalGophertunnelZeroValuePools(t *testing.T) {
 		listener bool
 		pool     packet.Pool
 	}{
-		{name: "server", pool: packet.NewServerPool()},
+		{name: "server", pool: legacy.NewServerPool()},
 		{name: "client", listener: true, pool: packet.NewClientPool()},
 	} {
 		t.Run(direction.name, func(t *testing.T) {

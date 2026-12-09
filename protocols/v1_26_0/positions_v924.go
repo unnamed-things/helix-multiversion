@@ -5,6 +5,7 @@ import (
 	"github.com/helix-bedrock/protocol"
 	"github.com/helix-bedrock/protocol/nbt"
 	"github.com/helix-bedrock/protocol/packet"
+	"github.com/unnamed-things/helix-multiversion/internal/legacy"
 )
 
 func uBlockPos(io *wireIO, position *protocol.BlockPos) {
@@ -41,7 +42,7 @@ func marshalStructureSettings924(io *wireIO, settings *protocol.StructureSetting
 }
 
 func marshalAddVolumeEntity(io *wireIO, raw packet.Packet) {
-	pk := raw.(*packet.AddVolumeEntity)
+	pk := raw.(*legacy.AddVolumeEntity)
 	io.ActorRuntimeIDVaruint32(&pk.EntityRuntimeID)
 	io.NBT(&pk.EntityMetadata, nbt.NetworkLittleEndian)
 	io.String(&pk.EncodingIdentifier)

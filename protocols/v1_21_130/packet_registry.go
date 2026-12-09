@@ -2,13 +2,14 @@ package v1_21_130
 
 import (
 	"github.com/helix-bedrock/protocol/packet"
+	"github.com/unnamed-things/helix-multiversion/internal/legacy"
 	"github.com/unnamed-things/helix-multiversion/internal/packetio"
 )
 
 var packetMarshals = map[uint32]packetMarshal{
 	packet.IDEditorNetwork:                func(io *wireIO, pk packet.Packet) { packetio.EditorNetworkLegacy(io, pk.(*packet.EditorNetwork)) },
 	packet.IDAddPlayer:                    marshalAddPlayer,
-	packet.IDAddVolumeEntity:              marshalAddVolumeEntity,
+	legacy.IDAddVolumeEntity:              marshalAddVolumeEntity,
 	packet.IDActorEvent:                   marshalActorEvent,
 	packet.IDAnvilDamage:                  marshalAnvilDamage,
 	packet.IDBiomeDefinitionList:          marshalBiomeDefinitionList,
