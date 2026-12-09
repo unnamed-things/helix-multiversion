@@ -7,5 +7,12 @@ func Pre12650Biome(id uint32) (uint32, bool) {
 	if id == 195 {
 		return 4, true
 	}
+	return Pre12670Biome(id)
+}
+
+func Pre12670Biome(id uint32) (uint32, bool) {
+	if id == 196 {
+		return 12, true
+	}
 	return id, true
 }

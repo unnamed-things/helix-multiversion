@@ -68,7 +68,7 @@ func (p Protocol) MappingReport() MappingReport {
 	return r
 }
 
-func (Protocol) MapBiomeRuntimeID(id uint32) (uint32, bool) { return id, true }
+func (Protocol) MapBiomeRuntimeID(id uint32) (uint32, bool) { return mapping.Pre12670Biome(id) }
 func (Protocol) ID() int32                                  { return ID }
 func (Protocol) Ver() string                                { return Version }
 

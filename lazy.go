@@ -72,6 +72,20 @@ func (p *lazyProtocol) ConvertFromLatest(pk packet.Packet, conn version.Session)
 	if err != nil {
 		return nil
 	}
+	if actor, ok := pk.(*packet.AddActor); ok {
+		var replacement string
+		switch actor.EntityType {
+		case "minecraft:frostbite":
+			replacement = "minecraft:zombie"
+		case "minecraft:ice_ball":
+			replacement = "minecraft:snowball"
+		}
+		if replacement != "" {
+			copy := *actor
+			copy.EntityType = replacement
+			pk = &copy
+		}
+	}
 	if p.hashedChunks {
 		switch pk.(type) {
 		case *packet.LevelChunk, *packet.SubChunk:
